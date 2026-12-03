@@ -45,7 +45,7 @@ document.addEventListener('click', function (e) {
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1887647025942392&ev=PageView&noscript=1"></noscript>
 <!-- End Meta Pixel -->
 <title>S P Agency case study: named by ChatGPT | PickMe AI</title>
-<meta name="description" content="How S P Agency, a Cincinnati high-net-worth insurance agency, went from named in 1 of 2 ChatGPT chats to 2 of 2, with screenshots of the logged-out answers.">
+<meta name="description" content="How S P Agency, a Cincinnati high-net-worth insurance agency, went from 17% to 67% of logged-out ChatGPT chats naming it (+300%), check by check, with screenshots.">
 <link rel="canonical" href="https://pickme-ai.com/case-studies/sp-agency/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -514,6 +514,21 @@ img, svg { max-width: 100%; }
 .shot { margin: 0; display: grid; gap: 8px; }
 .shot img { display: block; width: 100%; height: auto; max-width: 100%; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 10px 30px rgba(11,18,32,.08); }
 .shot figcaption { font-size: .875rem; color: var(--ink-2); }
+.vis { margin-top: 40px; border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(20px, 3vw, 28px); background: var(--paper); display: grid; gap: 18px; }
+.vis__h { margin: 0; font-size: 1.25rem; letter-spacing: -0.01em; }
+.vis__big { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.vis__big strong { font-size: clamp(2.5rem, 7vw, 3.5rem); line-height: 1; letter-spacing: -0.04em; color: var(--accent); font-variant-numeric: tabular-nums; }
+.vis__big span { color: var(--ink-2); max-width: 36ch; }
+.vis__rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.vis__row { display: grid; grid-template-columns: 7.5rem 1fr 3.5rem; gap: 6px 14px; align-items: center; }
+.vis__d { font-weight: 600; font-size: .9375rem; }
+.vis__d small { display: block; font-weight: 400; color: var(--ink-3); font-size: .8125rem; }
+.vis__bar { height: 14px; border-radius: 999px; background: var(--mist); overflow: hidden; }
+.vis__bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.vis__pct { font-weight: 700; font-size: 1.125rem; text-align: right; font-variant-numeric: tabular-nums; }
+.vis__chg { grid-column: 2 / -1; margin: 0; font-size: .875rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.vis__def { margin: 0; font-size: .8125rem; color: var(--ink-3); max-width: 70ch; }
+@media (max-width: 480px) { .vis__row { grid-template-columns: 1fr 3.5rem; } .vis__d { grid-column: 1 / -1; } .vis__chg { grid-column: 1 / -1; } }
 .ft__more { margin: 0; font-size: .9375rem; color: var(--ink-2); padding: 12px 14px; border-radius: 8px; background: var(--mist); }
 @media (min-width: 900px) { .ft { grid-template-columns: 0.75fr 1.25fr; gap: 48px; } }
 .cs__two { display: grid; gap: 20px; }
@@ -602,6 +617,32 @@ img, svg { max-width: 100%; }
       </div>
     </div>
     <p class="cs__method">ChatGPT, logged out, in a temporary chat with no memory. Each question asked in separate chats. First check Nov 6, 2026; later checks Nov 23 and Nov 30, 2026.</p>
+
+    <section class="vis" aria-labelledby="vis-h">
+      <h2 class="vis__h" id="vis-h">ChatGPT visibility, check by check</h2>
+      <p class="vis__big"><strong>+300%</strong><span>since our first check: from 17% of ChatGPT chats naming S P Agency to 67%.</span></p>
+      <ol class="vis__rows">
+        <li class="vis__row">
+          <span class="vis__d">Nov 6<small>First check</small></span>
+          <span class="vis__bar" aria-hidden="true"><i style="width:17%"></i></span>
+          <span class="vis__pct">17%</span>
+          <p class="vis__chg">Named in 1 of 6 chats. This is the baseline.</p>
+        </li>
+        <li class="vis__row">
+          <span class="vis__d">Nov 23<small>Second check</small></span>
+          <span class="vis__bar" aria-hidden="true"><i style="width:67%"></i></span>
+          <span class="vis__pct">67%</span>
+          <p class="vis__chg">Named in 4 of 6 chats. Up 300% from Nov 6 (up 50 points).</p>
+        </li>
+        <li class="vis__row">
+          <span class="vis__d">Nov 30<small>Third check</small></span>
+          <span class="vis__bar" aria-hidden="true"><i style="width:67%"></i></span>
+          <span class="vis__pct">67%</span>
+          <p class="vis__chg">Named in 4 of 6 chats. No change from Nov 23, still up 300% from Nov 6.</p>
+        </li>
+      </ol>
+      <p class="vis__def">Visibility is the share of logged-out ChatGPT chats, across the three questions above, that named S P Agency. Each percent change is measured from the Nov 6 first check unless it says Nov 23. On Nov 6 the three questions were asked in 3, 1 and 2 chats; since then, 2 chats each. Averaging each question&rsquo;s own share gives the same 17% and 67%. There was no check in the weeks between Nov 6 and Nov 23; checks have run weekly since.</p>
+    </section>
   </div>
 
   <section class="cs__band" aria-labelledby="q1">
@@ -684,6 +725,7 @@ img, svg { max-width: 100%; }
         <li>The site changes went live a few days before our first ChatGPT check. The listings and the ChatGPT profile came after it.</li>
         <li>We can&rsquo;t tell which change made the difference. AI answers vary from chat to chat, which is why we ask each question more than once.</li>
         <li>ChatGPT uses rough location even when logged out. One Ohio answer said &ldquo;Since you&rsquo;re near the Cincinnati area.&rdquo;</li>
+        <li>The +300% is a relative change: 17% to 67% is four times as many chats, or 50 percentage points. It covers ChatGPT only, on these three questions.</li>
         <li>This page is about what ChatGPT says. It makes no claim about website visits or leads.</li>
         <li>We keep checking every week.</li>
       </ul>
