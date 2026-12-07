@@ -8,7 +8,7 @@
 <title>Client Portal · PickMe AI</title>
 <style>
 :root{--ink:#0B1220;--soft:#5B6475;--faint:#8A93A6;--line:#E4E7EF;--bg:#F5F6FA;--card:#fff;--accent:#4F46E5;--accent2:#7C3AED;--accent-soft:#EEF0FF;--ok:#047857;--ok-soft:#E6F6EF;--warn:#B45309;--warn-soft:#FEF3E2;--bad:#B42318;--r:16px}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:128px}
+*{box-sizing:border-box}html{overflow-anchor:auto}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -49,7 +49,7 @@ main{max-width:920px;margin:0 auto;padding:22px 18px 80px}
 .who{margin-top:16px;display:flex;align-items:center;gap:10px;font-size:14.5px;color:#D5D8F5}
 .who input{width:190px;padding:8px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;outline:none}
 .who input::placeholder{color:#B9BEEA}
-section.sec{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 22px}
+section.sec{scroll-margin-top:120px;margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 22px}
 .sechead{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .sechead h2{margin:0;font-size:22px;letter-spacing:-.02em;flex:1;min-width:220px}
 .tag{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:var(--warn-soft);color:var(--warn)}
@@ -90,10 +90,13 @@ label.f{display:block;font-size:13.5px;font-weight:600;color:var(--soft)}label.f
 .by{font-size:12.5px;color:var(--faint);margin-top:8px}
 footer{max-width:920px;margin:0 auto;padding:0 18px 40px;color:var(--faint);font-size:14px;text-align:center}
 footer a{color:var(--accent)}
-.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14.5px;opacity:0;transition:all .25s;pointer-events:none;z-index:50}
-.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14.5px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:50;display:flex;gap:14px;align-items:center;max-width:92vw}
+.toast button{border:0;background:transparent;color:#A5B4FC;font-weight:700;padding:0}
+.empty{margin-top:14px;padding:16px;border:1px dashed var(--line);border-radius:var(--r);color:var(--soft);text-align:center}
+h3.band{margin:24px 0 2px;font-size:17px}h3.band+p{margin:2px 0 0;color:var(--soft);font-size:15px}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 @media(max-width:600px){.hero h1{font-size:24px}.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}.fields{grid-template-columns:1fr}section.sec{padding:20px 16px}.bar .biz{display:none}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body data-slug="dejavu" data-api="https://qlrcgpqwkwmglwrrvsqm.supabase.co/functions/v1/portal">
@@ -130,7 +133,7 @@ footer a{color:var(--accent)}
 (function(){
 "use strict";
 var SLUG=document.body.dataset.slug, API=document.body.dataset.api, TKEY="pm-portal-token-"+SLUG, WKEY="pm-portal-who";
-var S={token:null,content:null,answers:{},meta:{},pending:{},timers:{},inflight:0,failed:false};
+var S={token:null,content:null,answers:{},meta:{},auto:{},pending:{},timers:{},inflight:0,failed:false};
 var $=function(id){return document.getElementById(id)};
 function el(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="text")e.textContent=attrs[k];else if(k==="class")e.className=attrs[k];else e.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){if(c)e.appendChild(c)});return e}
 function store(kind){try{return window[kind]}catch(e){return null}}
@@ -139,7 +142,9 @@ function sset(k,v){try{var s=store("sessionStorage");if(s){v===null?s.removeItem
 function lget(k){try{var s=store("localStorage");return s?s.getItem(k):null}catch(e){return null}}
 function lset(k,v){try{var s=store("localStorage");if(s)s.setItem(k,v)}catch(e){}}
 function api(body){body.slug=SLUG;return fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return{status:r.status,body:j}},function(){return{status:r.status,body:{}}})})}
-function toast(t){var x=$("toast");x.textContent=t;x.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){x.classList.remove("show")},1800)}
+function toast(t,undo){var x=$("toast");x.textContent="";x.appendChild(el("span",{text:t}));
+  if(undo){var b=el("button",{type:"button",text:"Undo"});b.addEventListener("click",function(){x.classList.remove("show");undo()});x.appendChild(b)}
+  x.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){x.classList.remove("show")},undo?7000:1800)}
 
 /* ---------- lock ---------- */
 function showLock(msg){$("app").classList.add("hidden");$("lock").classList.remove("hidden");$("lockmsg").textContent=msg||"";S.token=null;sset(TKEY,null);setTimeout(function(){$("pass").focus()},50)}
@@ -182,7 +187,7 @@ function pull(){
     var changed=false,rebuild=JSON.stringify(r.body.content)!==JSON.stringify(S.content);
     for(var k in r.body.answers){if(!S.pending[k]&&JSON.stringify(S.answers[k])!==JSON.stringify(r.body.answers[k])){S.answers[k]=r.body.answers[k];changed=true}}
     S.meta=r.body.meta||S.meta;
-    if(rebuild){S.content=r.body.content;render()}else if(changed){refresh(true)}
+    if(rebuild){var y=window.pageYOffset;S.content=r.body.content;render();window.scrollTo(0,y)}else if(changed){refresh(true)}
     stamp();
   },function(){});
 }
@@ -219,10 +224,11 @@ function required(sec){
   if(sec.type==="profiles")sec.items.forEach(function(p){k.push(id+"."+p.id+".access")});
   if(sec.type==="info"&&sec.check)k.push(id+"."+sec.check.id);
   if(sec.type==="approvals")sec.items.forEach(function(a){k.push(id+"."+a.id+".approved")});
-  if(sec.type==="feed"){(sec.fields||[]).slice(0,1).forEach(function(f){k.push(id+"."+f.id)});var w=(sec.weeks||[])[0];if(w)w.posts.forEach(function(p){k.push(id+"."+w.id+"."+p.id+".posted")})}
+  if(sec.type==="feed"){(sec.fields||[]).slice(0,1).forEach(function(f){k.push(id+"."+f.id)});(sec.weeks||[]).forEach(function(w){w.posts.forEach(function(p){k.push(id+"."+w.id+"."+p.id+".posted")})})}
   return k;
 }
-function filled(k){var v=S.answers[k];return v===true||(typeof v==="string"&&v.trim()!=="")}
+function filled(k){var v=S.answers[k];return S.auto[k]===true||v===true||(typeof v==="string"&&v.trim()!=="")}
+function isSent(a){return !!a.status&&a.status!=="Waiting for approval"}
 function progress(){
   var total=0,done=0;
   S.content.sections.forEach(function(sec){var ks=required(sec),d=ks.filter(filled).length;total+=ks.length;done+=d;
@@ -259,27 +265,44 @@ var R={
   if(sec.check){var k=sec.id+"."+sec.check.id;box.appendChild(el("div",{"class":"row"},[el("div",{"class":"name",text:"Access"}),toggle(k,sec.check.label)]));box.appendChild(byline([k]))}
  },
  approvals:function(sec,box){
-  sec.items.forEach(function(a){var k=sec.id+"."+a.id+".approved";var st=el("span",{"class":"status"});bind(function(){var ok=S.answers[k]===true;var sent=a.status&&a.status!=="Waiting for approval";st.textContent=sent?a.status:ok?"Approved, Ben will send":"Waiting for approval";st.className="status"+(ok||sent?" ok":"")});
-    var it=el("div",{"class":"item"},[el("div",{"class":"itemhead"},[el("div",null,[el("h4",{text:a.site}),el("p",{"class":"sub",text:a.why}),el("p",{"class":"sub",text:"Ben asks them to: "+a.ask})]),st]),
-      el("details",null,[el("summary",{text:"Read the email"}),el("p",{"class":"sub",text:"Subject: "+a.subject}),el("pre",{"class":"mail",text:a.email})])]);
-    if(a.contact)it.appendChild(el("div",{"class":"note"},[text(sec.id+"."+a.id+".contact","Know someone there? Name or email (optional)")]));
-    it.appendChild(el("div",{"class":"row"},[el("div",{"class":"name",text:"OK to send?"}),toggle(k,"Approve")]));it.appendChild(byline([k,sec.id+"."+a.id+".contact"]));box.appendChild(it)});
+  var cur=S.content.currentWeek,bands=[{title:"New this week",note:"",test:function(a){return !a.week||a.week===cur}},{title:"Still open from earlier weeks",note:"",test:function(a){return a.week&&a.week!==cur}}],shown=0;
+  sec.items.forEach(function(a){if(isSent(a))S.auto[sec.id+"."+a.id+".approved"]=true});
+  bands.forEach(function(band){
+    var list=sec.items.filter(function(a){return !isSent(a)&&band.test(a)});if(!list.length)return;shown+=list.length;
+    box.appendChild(el("h3",{"class":"band",text:band.title}));
+    list.forEach(function(a){var k=sec.id+"."+a.id+".approved";var st=el("span",{"class":"status"});bind(function(){var ok=S.answers[k]===true;st.textContent=ok?"Approved. Ben sends it this week.":"Waiting for approval";st.className="status"+(ok?" ok":"")});
+      var it=el("div",{"class":"item"},[el("div",{"class":"itemhead"},[el("div",null,[el("h4",{text:a.site}),el("p",{"class":"sub",text:a.why}),el("p",{"class":"sub",text:"Ben asks them to: "+a.ask})]),st]),
+        el("details",null,[el("summary",{text:"Read the email"}),el("p",{"class":"sub",text:"Subject: "+a.subject}),el("pre",{"class":"mail",text:a.email})])]);
+      if(a.contact)it.appendChild(el("div",{"class":"note"},[text(sec.id+"."+a.id+".contact","Know someone there? Name or email (optional)")]));
+      it.appendChild(el("div",{"class":"row"},[el("div",{"class":"name",text:"OK to send?"}),toggle(k,"Approve")]));it.appendChild(byline([k,sec.id+"."+a.id+".contact"]));box.appendChild(it)});
+  });
+  if(!shown)box.appendChild(el("div",{"class":"empty",text:"Nothing waiting on you. Ben adds new outreach here each week."}));
  },
  feed:function(sec,box){
   if(sec.rules){var ul=el("ul",{"class":"rules"});sec.rules.forEach(function(r){ul.appendChild(el("li",{text:r}))});box.appendChild(ul)}
   if(sec.fields){var f=el("div",{"class":"fields"});sec.fields.forEach(function(x){f.appendChild(el("label",{"class":"f",text:x.label},[text(sec.id+"."+x.id,"Type here")]))});box.appendChild(f)}
-  (sec.weeks||[]).forEach(function(w,ix){var wk=el("div",{"class":"week"},[el("h3",{text:w.label+(ix===0?"":" (earlier)")}),el("p",{text:w.note||""})]);
-    w.posts.forEach(function(p){var k=sec.id+"."+w.id+"."+p.id+".posted";var head=el("div",null,[el("h4",{text:p.title})]);
-      if(p.link){var a=el("a",{href:p.link,target:"_blank",rel:"noopener noreferrer",text:"Open the thread"});head.appendChild(el("p",{"class":"sub"},[a]))}else head.appendChild(el("p",{"class":"sub",text:"Ben adds the thread link here."}));
-      wk.appendChild(el("div",{"class":"item"},[el("div",{"class":"itemhead"},[head,copyBtn(function(){return p.answer})]),el("pre",{"class":"mail",text:p.answer}),el("div",{"class":"row"},[el("div",{"class":"name",text:"Posted it?"}),toggle(k,"Posted")]),byline([k])]))});
-    box.appendChild(wk)});
+  var cur=S.content.currentWeek||((sec.weeks||[])[0]||{}).id,empty=el("div",{"class":"empty",text:"All caught up. Ben adds new answers here each week."});
+  var bands=[{title:"New this week",weeks:(sec.weeks||[]).filter(function(w){return w.id===cur})},{title:"Still open from earlier weeks",weeks:(sec.weeks||[]).filter(function(w){return w.id!==cur})}],cards=[];
+  bands.forEach(function(band){
+    if(!band.weeks.length)return;var wrap=el("div"),mine=[];wrap.appendChild(el("h3",{"class":"band",text:band.title}));
+    band.weeks.forEach(function(w){var note=el("p",{text:(band.weeks.length>1||w.id!==cur?w.label+". ":"")+(w.note||"")});wrap.appendChild(note);
+      w.posts.forEach(function(p){var k=sec.id+"."+w.id+"."+p.id+".posted";var head=el("div",null,[el("h4",{text:p.title})]);
+        if(p.link){head.appendChild(el("p",{"class":"sub"},[el("a",{href:p.link,target:"_blank",rel:"noopener noreferrer",text:"Open the thread"})]))}else head.appendChild(el("p",{"class":"sub",text:"Ben adds the thread link here."}));
+        var done=el("button",{type:"button","class":"btn",text:"Mark as posted"});
+        done.addEventListener("click",function(){put(k,true);toast("Marked as posted and filed in the log.",function(){put(k,false)})});
+        var card=el("div",{"class":"item"},[el("div",{"class":"itemhead"},[head,copyBtn(function(){return p.answer})]),el("pre",{"class":"mail",text:p.answer}),el("div",{"class":"row"},[el("div",{"class":"name",text:"Posted it?"}),done])]);
+        wrap.appendChild(card);mine.push({card:card,key:k});cards.push({card:card,key:k})})});
+    box.appendChild(wrap);
+    bind(function(){var open=0;mine.forEach(function(c){var gone=S.answers[c.key]===true;c.card.classList.toggle("hidden",gone);if(!gone)open++});wrap.classList.toggle("hidden",open===0)});
+  });
+  box.appendChild(empty);bind(function(){empty.classList.toggle("hidden",cards.some(function(c){return S.answers[c.key]!==true}))});
  }
 };
 function render(){
-  binders=[];var c=S.content,tabs=$("tabs"),secs=$("sections");tabs.textContent="";secs.textContent="";
+  binders=[];S.auto={};var c=S.content,tabs=$("tabs"),secs=$("sections");tabs.textContent="";secs.textContent="";
   document.title=c.business+" · "+c.title+" · PickMe AI";$("biz").textContent=c.business;$("h1").textContent=c.business+" "+c.title;$("intro").textContent=c.intro||"";
   c.sections.forEach(function(sec){
-    var t=el("a",{"class":"tab",href:"#s-"+sec.id,"data-tab":sec.id,text:sec.nav||sec.title});if(required(sec).length)t.appendChild(el("b",{"data-tabn":sec.id}));tabs.appendChild(t);
+    var t=el("a",{"class":"tab",href:"#s-"+sec.id,"data-tab":sec.id,text:sec.nav||sec.title});t.addEventListener("click",function(ev){ev.preventDefault();goTo(sec.id)});if(required(sec).length)t.appendChild(el("b",{"data-tabn":sec.id}));tabs.appendChild(t);
     var head=el("div",{"class":"sechead"},[el("h2",{text:sec.title}),required(sec).length?el("span",{"class":"tag","data-tag":sec.id}):el("span",{"class":"tag info",text:"For your information"})]);
     var box=el("section",{"class":"sec",id:"s-"+sec.id},[head,sec.why?el("p",{"class":"why",text:sec.why}):null,sec.how?el("div",{"class":"how",text:sec.how}):null]);
     (R[sec.type]||function(){})(sec,box);secs.appendChild(box);
@@ -287,10 +310,21 @@ function render(){
   progress();spy();
 }
 function spy(){
-  if(!("IntersectionObserver" in window))return;if(spy.o)spy.o.disconnect();
-  spy.o=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var id=e.target.id.slice(2);document.querySelectorAll(".tab").forEach(function(t){var on=t.dataset.tab===id;t.classList.toggle("on",on);if(on&&t.scrollIntoView)try{t.scrollIntoView({block:"nearest",inline:"center"})}catch(x){}})}})},{rootMargin:"-30% 0px -60% 0px"});
-  document.querySelectorAll("section.sec").forEach(function(s){spy.o.observe(s)});
+  // Highlights the tab for the section in view. It never moves the page: only the tab strip scrolls sideways.
+  var secs=[].slice.call(document.querySelectorAll("section.sec")),tabs=$("tabs"),current=null,ticking=false;
+  function update(){
+    ticking=false;var line=(document.querySelector("header.top").offsetHeight||110)+48,id=secs.length?secs[0].id.slice(2):null;
+    for(var i=0;i<secs.length;i++){if(secs[i].getBoundingClientRect().top<=line)id=secs[i].id.slice(2)}
+    if(id===current)return;current=id;
+    [].forEach.call(tabs.children,function(t){var on=t.dataset.tab===id;t.classList.toggle("on",on);
+      if(on){var left=t.offsetLeft-(tabs.clientWidth-t.offsetWidth)/2;tabs.scrollLeft=Math.max(0,left)}});
+  }
+  if(spy.h)window.removeEventListener("scroll",spy.h);
+  spy.h=function(){if(!ticking){ticking=true;requestAnimationFrame(update)}};
+  window.addEventListener("scroll",spy.h,{passive:true});update();
 }
+function goTo(id){var s=$("s-"+id);if(!s)return;var y=s.getBoundingClientRect().top+window.pageYOffset-(document.querySelector("header.top").offsetHeight+14);
+  var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:Math.max(0,y),behavior:calm?"auto":"smooth"})}
 function boot(data){
   if(!data.content){$("lockmsg").textContent="This portal is not set up yet. Tell Ben.";return}
   S.content=data.content;S.answers=data.answers||{};S.meta=data.meta||{};S.pending={};
