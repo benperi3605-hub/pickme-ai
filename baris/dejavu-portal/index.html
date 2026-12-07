@@ -92,6 +92,9 @@ footer{max-width:920px;margin:0 auto;padding:0 18px 40px;color:var(--faint);font
 footer a{color:var(--accent)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14.5px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:50;display:flex;gap:14px;align-items:center;max-width:92vw}
 .toast button{border:0;background:transparent;color:#A5B4FC;font-weight:700;padding:0}
+.acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.cta{display:inline-block;padding:10px 16px;border-radius:11px;color:#fff;font-weight:700;font-size:14.5px;text-decoration:none;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 16px -8px rgba(79,70,229,.7)}
+.cta.alt{background:#fff;color:var(--accent);border:1px solid var(--accent);box-shadow:none}
 .empty{margin-top:14px;padding:16px;border:1px dashed var(--line);border-radius:var(--r);color:var(--soft);text-align:center}
 h3.band{margin:24px 0 2px;font-size:17px}h3.band+p{margin:2px 0 0;color:var(--soft);font-size:15px}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -287,10 +290,13 @@ var R={
     if(!band.weeks.length)return;var wrap=el("div"),mine=[];wrap.appendChild(el("h3",{"class":"band",text:band.title}));
     band.weeks.forEach(function(w){var note=el("p",{text:(band.weeks.length>1||w.id!==cur?w.label+". ":"")+(w.note||"")});wrap.appendChild(note);
       w.posts.forEach(function(p){var k=sec.id+"."+w.id+"."+p.id+".posted";var head=el("div",null,[el("h4",{text:p.title})]);
-        if(p.link){head.appendChild(el("p",{"class":"sub"},[el("a",{href:p.link,target:"_blank",rel:"noopener noreferrer",text:"Open the thread"})]))}else head.appendChild(el("p",{"class":"sub",text:"Ben adds the thread link here."}));
+        var okUrl=function(u){return typeof u==="string"&&/^https:\/\/([a-z0-9-]+\.)?reddit\.com\//.test(u)},go=null;
+        if(okUrl(p.link)){go=el("a",{"class":"cta",href:p.link,target:"_blank",rel:"noopener noreferrer",text:"Click here to post"});head.appendChild(el("p",{"class":"sub",text:"1. Copy the answer.  2. Click here to post.  3. Paste, reword, send."}))}
+        else{if(okUrl(p.search))go=el("a",{"class":"cta alt",href:p.search,target:"_blank",rel:"noopener noreferrer",text:"Find a thread to post in"});head.appendChild(el("p",{"class":"sub",text:"Ben is adding the exact thread. Until then, the button opens recent matching threads."}))}
         var done=el("button",{type:"button","class":"btn",text:"Mark as posted"});
         done.addEventListener("click",function(){put(k,true);toast("Marked as posted and filed in the log.",function(){put(k,false)})});
-        var card=el("div",{"class":"item"},[el("div",{"class":"itemhead"},[head,copyBtn(function(){return p.answer})]),el("pre",{"class":"mail",text:p.answer}),el("div",{"class":"row"},[el("div",{"class":"name",text:"Posted it?"}),done])]);
+        var copy=copyBtn(function(){return p.answer});copy.textContent="Copy answer";
+        var card=el("div",{"class":"item"},[el("div",{"class":"itemhead"},[head]),el("pre",{"class":"mail",text:p.answer}),el("div",{"class":"acts"},[copy,go,el("span",{"class":"grow"}),done])]);
         wrap.appendChild(card);mine.push({card:card,key:k});cards.push({card:card,key:k})})});
     box.appendChild(wrap);
     bind(function(){var open=0;mine.forEach(function(c){var gone=S.answers[c.key]===true;c.card.classList.toggle("hidden",gone);if(!gone)open++});wrap.classList.toggle("hidden",open===0)});
