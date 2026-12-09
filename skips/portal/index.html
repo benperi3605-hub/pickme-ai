@@ -315,8 +315,8 @@ var R={
   function byWeek(title,note,list){if(!list.length)return;box.appendChild(el("h3",{"class":"band",text:title+" ("+list.length+")"}));box.appendChild(el("p",{text:note}));
     Object.keys(weeks).sort().reverse().forEach(function(w){var l=list.filter(function(a){return a.week===w});if(!l.length)return;
       var d=el("details",w===cur?{open:""}:null,[el("summary",{text:"Planned "+wk(w)+" ("+l.length+")"})]);l.forEach(function(a){d.appendChild(card(a))});box.appendChild(d)})}
-  byWeek("Already sent, waiting on a reply","Ben reached out. Each one moves to Complete once Skip's shows up on the page.",items.filter(function(a){return a.status==="Sent"}));
-  byWeek("Complete","Skip's is on these pages now.",items.filter(function(a){return a.status==="Complete"}));
+  byWeek("Already sent, waiting on a reply","Ben reached out. Each one moves to Complete once "+S.content.business+" shows up on the page.",items.filter(function(a){return a.status==="Sent"}));
+  byWeek("Complete",S.content.business+" is on these pages now.",items.filter(function(a){return a.status==="Complete"}));
   byWeek("Closed without a link","They said no or the page no longer exists. Kept here for the record.",items.filter(function(a){return a.status==="Declined"}));
   if(sec.legend)box.appendChild(el("p",{"class":"by",text:sec.legend}));
  },
