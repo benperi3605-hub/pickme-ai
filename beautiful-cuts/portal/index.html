@@ -339,6 +339,8 @@ function boot(data){
 $("who").addEventListener("input",function(){lset(WKEY,$("who").value)});
 
 /* resume a session in this tab */
+/* one-time sign-in handed over from Ben's admin page */
+(function(){var m=(location.hash||"").match(/^#t=([0-9]+\.[0-9a-f]{64})$/);if(m){sset(TKEY,m[1]);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}})();
 var saved=sget(TKEY);
 if(saved){S.token=saved;api({action:"load",token:saved}).then(function(r){if(r.status===200)boot(r.body);else showLock("")},function(){showLock("")})}else showLock("");
 })();

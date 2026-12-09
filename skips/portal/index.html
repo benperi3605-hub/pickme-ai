@@ -99,7 +99,7 @@ footer a{color:var(--accent)}
 h3.band{margin:24px 0 2px;font-size:17px}h3.band+p{margin:2px 0 0;color:var(--soft);font-size:15px}
 .sum{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .sum span{font-size:13.5px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--bg);color:var(--soft)}
-.status.sent{background:var(--accent-soft);color:var(--accent)}.status.todo{background:#F1F2F6;color:var(--soft)}
+.status.bad{background:#FDECEA;color:#B42318}.status.sent{background:var(--accent-soft);color:var(--accent)}.status.todo{background:#F1F2F6;color:var(--soft)}
 .trk{margin-top:10px;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
 .trk h4{margin:0;font-size:16px}.trk .sub{color:var(--soft);margin:4px 0 0;font-size:14.5px}
 .trk .kv{grid-template-columns:120px 1fr;font-size:14.5px;margin-top:8px}
@@ -292,11 +292,11 @@ var R={
  },
  tracker:function(sec,box){
   var cur=S.content.currentWeek,items=sec.items||[],weeks=sec.weeks||{};
-  var cnt={"Not sent":0,"Sent":0,"Complete":0};items.forEach(function(a){if(cnt[a.status]!==undefined)cnt[a.status]++});
+  var cnt={"Not sent":0,"Sent":0,"Complete":0,"Declined":0};items.forEach(function(a){if(cnt[a.status]!==undefined)cnt[a.status]++});
   box.appendChild(el("div",{"class":"sum"},[el("span",{text:items.length+" sites tracked"}),el("span",{text:cnt["Complete"]+" complete"}),el("span",{text:cnt["Sent"]+" sent"}),el("span",{text:cnt["Not sent"]+" not sent yet"})]));
   var order={"Waiting for approval":0,"Not sent":1,"Sent":2,"Complete":3};
   function card(a){
-    var cls=a.status==="Complete"?"status ok":a.status==="Sent"?"status sent":a.status==="Not sent"?"status todo":"status";
+    var cls=a.status==="Declined"?"status bad":a.status==="Complete"?"status ok":a.status==="Sent"?"status sent":a.status==="Not sent"?"status todo":"status";
     var st=el("span",{"class":cls,text:a.status});
     var dl=el("dl",{"class":"kv"});function row(k,v,link){if(!v)return;dl.appendChild(el("dt",{text:k}));var dd=el("dd");if(link&&/^https:\/\//.test(link)){dd.appendChild(el("a",{href:link,target:"_blank",rel:"noopener noreferrer",text:v}))}else dd.textContent=v;dl.appendChild(dd)}
     row("What we ask",a.ask);row("Who does it",a.who);row("Sent",a.sent);row("Result",a.result,a.link);row("Next step",a.next);
@@ -317,6 +317,7 @@ var R={
       var d=el("details",w===cur?{open:""}:null,[el("summary",{text:"Planned "+wk(w)+" ("+l.length+")"})]);l.forEach(function(a){d.appendChild(card(a))});box.appendChild(d)})}
   byWeek("Already sent, waiting on a reply","Ben reached out. Each one moves to Complete once Skip's shows up on the page.",items.filter(function(a){return a.status==="Sent"}));
   byWeek("Complete","Skip's is on these pages now.",items.filter(function(a){return a.status==="Complete"}));
+  byWeek("Closed without a link","They said no or the page no longer exists. Kept here for the record.",items.filter(function(a){return a.status==="Declined"}));
   if(sec.legend)box.appendChild(el("p",{"class":"by",text:sec.legend}));
  },
  feed:function(sec,box){
@@ -379,6 +380,8 @@ function boot(data){
 $("who").addEventListener("input",function(){lset(WKEY,$("who").value)});
 
 /* resume a session in this tab */
+/* one-time sign-in handed over from Ben's admin page */
+(function(){var m=(location.hash||"").match(/^#t=([0-9]+\.[0-9a-f]{64})$/);if(m){sset(TKEY,m[1]);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}})();
 var saved=sget(TKEY);
 if(saved){S.token=saved;api({action:"load",token:saved}).then(function(r){if(r.status===200)boot(r.body);else showLock("")},function(){showLock("")})}else showLock("");
 })();

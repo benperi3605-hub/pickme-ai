@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Client Portals · PickMe AI</title>
+<style>
+:root{--ink:#0B1220;--soft:#5B6475;--faint:#8A93A6;--line:#E4E7EF;--bg:#F5F6FA;--card:#fff;--accent:#4F46E5;--accent2:#7C3AED;--accent-soft:#EEF0FF;--ok:#047857;--ok-soft:#E6F6EF;--warn:#B45309;--warn-soft:#FEF3E2;--bad:#B42318;--bad-soft:#FDECEA;--grey:#C9CEDB;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+.hidden{display:none!important}
+#lock{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(1200px 600px at 50% -10%,#E3E6FF 0,transparent 60%),var(--bg)}
+.lockcard{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:32px 28px;box-shadow:0 20px 50px -24px rgba(31,35,80,.35)}
+.mark{display:inline-flex;align-items:center;gap:10px;font-weight:700}
+.dot{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.lockcard h1{margin:18px 0 6px;font-size:24px}.lockcard p{margin:0 0 18px;color:var(--soft)}
+.field{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;outline:none}
+.field:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.primary{width:100%;margin-top:12px;padding:12px;border:0;border-radius:12px;color:#fff;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.primary:disabled{opacity:.6}
+#lockmsg{min-height:22px;margin-top:10px;color:var(--bad);font-size:14.5px}
+header.top{position:sticky;top:0;z-index:10;background:rgba(245,246,250,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{max-width:1080px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.grow{flex:1}
+.btn{padding:8px 13px;border-radius:11px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:14.5px;transition:border-color .15s}
+.btn:hover{border-color:var(--grey)}
+.btn.main{border:0;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.btn:disabled{opacity:.6;cursor:default}
+.live{font-size:13px;color:var(--faint)}
+main{max-width:1080px;margin:0 auto;padding:22px 18px 40px}
+h1.page{margin:0 0 4px;font-size:28px;letter-spacing:-.01em}.lead{margin:0;color:var(--soft)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi b{display:block;font-size:26px;line-height:1.2}.kpi span{color:var(--soft);font-size:14px}
+.tools{display:flex;gap:10px;margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font-size:19px}.card .sub{margin:2px 0 0;color:var(--faint);font-size:13.5px;word-break:break-all}
+.stack{display:flex;height:10px;border-radius:999px;overflow:hidden;background:#EEF0F5}
+.stack i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--soft)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;background:var(--c)}
+.rows{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14.5px}
+.rows dt{color:var(--faint)}.rows dd{margin:0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+details summary{cursor:pointer;font-weight:600;color:var(--accent);font-size:14.5px}
+.ev{list-style:none;margin:8px 0 0;padding:0;font-size:14px}
+.ev li{padding:7px 0;border-top:1px solid var(--line)}
+.ev time{display:block;color:var(--faint);font-size:12.5px}
+.ev a{color:var(--accent)}
+.tag{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-right:6px;text-transform:uppercase;letter-spacing:.03em}
+.tag.complete{background:var(--ok-soft);color:var(--ok)}.tag.declined{background:var(--bad-soft);color:var(--bad)}.tag.reply{background:var(--warn-soft);color:var(--warn)}
+.empty{padding:16px;border:1px dashed var(--line);border-radius:var(--r);color:var(--soft);text-align:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14.5px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:50}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}h1.page{font-size:23px}}
+</style>
+</head>
+<body data-api="https://qlrcgpqwkwmglwrrvsqm.supabase.co/functions/v1/portal">
+
+<div id="lock">
+  <form class="lockcard" id="lockform" autocomplete="off">
+    <div class="mark"><span class="dot"></span>PickMe AI</div>
+    <h1>Client portals</h1>
+    <p>For Ben only. Enter the admin passcode.</p>
+    <input class="field" id="pass" type="password" placeholder="Admin passcode" aria-label="Admin passcode" autocapitalize="off" autocomplete="off" spellcheck="false">
+    <button class="primary" id="unlock" type="submit">Open</button>
+    <div id="lockmsg" role="alert"></div>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <header class="top"><div class="bar">
+    <div class="mark"><span class="dot"></span>PickMe AI</div><span class="grow"></span>
+    <span class="live" id="live"></span>
+    <button class="btn" id="refresh" type="button">Refresh</button>
+    <button class="btn" id="signout" type="button">Sign out</button>
+  </div></header>
+  <main>
+    <h1 class="page">Client portals</h1>
+    <p class="lead">Every client's live portal. Statuses update from your email and the scheduled tasks.</p>
+    <div class="kpis" id="kpis"></div>
+    <div class="tools"><input class="field" id="filter" placeholder="Find a client" aria-label="Find a client"></div>
+    <div class="cards" id="cards"></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var API=document.body.dataset.api,TKEY="pm-admin-token",S={token:null,clients:[]};
+var $=function(id){return document.getElementById(id)};
+function el(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="text")e.textContent=attrs[k];else if(k==="class")e.className=attrs[k];else e.setAttribute(k,attrs[k])}(kids||[]).forEach(function(c){if(c)e.appendChild(c)});return e}
+function sget(k){try{return window.sessionStorage.getItem(k)}catch(e){return null}}
+function sset(k,v){try{v===null?window.sessionStorage.removeItem(k):window.sessionStorage.setItem(k,v)}catch(e){}}
+function api(body){return fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return{status:r.status,body:j}},function(){return{status:r.status,body:{}}})})}
+function toast(t){var x=$("toast");x.textContent=t;x.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){x.classList.remove("show")},2200)}
+function when(iso){if(!iso)return"never";try{return new Date(iso).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return""}}
+function safeUrl(u){return typeof u==="string"&&/^https:\/\/[^\s"'<>]+$/.test(u)?u:null}
+
+function showLock(msg){$("app").classList.add("hidden");$("lock").classList.remove("hidden");$("lockmsg").textContent=msg||"";S.token=null;sset(TKEY,null);setTimeout(function(){$("pass").focus()},50)}
+$("lockform").addEventListener("submit",function(ev){
+  ev.preventDefault();var p=$("pass").value;if(!p.trim()){$("lockmsg").textContent="Enter the passcode.";return}
+  var b=$("unlock");b.disabled=true;b.textContent="Opening…";$("lockmsg").textContent="";
+  api({action:"admin_unlock",passcode:p}).then(function(r){
+    b.disabled=false;b.textContent="Open";
+    if(r.status===200&&r.body.token){$("pass").value="";S.token=r.body.token;sset(TKEY,S.token);show(r.body)}
+    else if(r.status===429)$("lockmsg").textContent="Too many tries. Wait "+(r.body.retryMinutes||15)+" minutes.";
+    else if(r.status===401)$("lockmsg").textContent="That passcode is not right.";
+    else $("lockmsg").textContent="Could not open. Try again in a moment.";
+  },function(){b.disabled=false;b.textContent="Open";$("lockmsg").textContent="No connection. Try again."});
+});
+
+function load(manual){
+  if(!S.token)return;var b=$("refresh");if(manual){b.disabled=true;b.textContent="Refreshing…"}
+  api({action:"admin_overview",token:S.token}).then(function(r){
+    b.disabled=false;b.textContent="Refresh";
+    if(r.status===401){showLock("Session ended. Enter the passcode again.");return}
+    if(r.status===200){show(r.body);if(manual)toast("Up to date")}
+  },function(){b.disabled=false;b.textContent="Refresh";if(manual)toast("No connection")});
+}
+$("refresh").addEventListener("click",function(){load(true)});
+$("signout").addEventListener("click",function(){showLock("Signed out.")});
+$("filter").addEventListener("input",render);
+setInterval(function(){if(!document.hidden)load(false)},30000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)load(false)});
+
+function show(data){S.clients=data.clients||[];$("lock").classList.add("hidden");$("app").classList.remove("hidden");$("live").textContent="Live · checked "+when(data.serverTime||new Date().toISOString());render()}
+
+function openPortal(c,btn){
+  // Open the tab inside the click so the browser allows it, then send it to the portal with a one-time sign-in.
+  var w=window.open("about:blank","_blank");if(w)w.opener=null;
+  btn.disabled=true;btn.textContent="Opening…";
+  api({action:"admin_open",token:S.token,target:c.slug}).then(function(r){
+    btn.disabled=false;btn.textContent="Open portal";
+    if(r.status===200&&safeUrl(r.body.url)&&/^[0-9]+\.[0-9a-f]{64}$/.test(r.body.token||"")){
+      var dest=r.body.url+"#t="+r.body.token;if(w)w.location.replace(dest);else location.href=dest;
+    }else{if(w)w.close();if(r.status===401)showLock("Session ended. Enter the passcode again.");else toast("Could not open that portal")}
+  },function(){btn.disabled=false;btn.textContent="Open portal";if(w)w.close();toast("No connection")});
+}
+function copy(t){var done=function(){toast("Link copied (the client still needs the passcode)")};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,function(){toast("Copy failed")});else toast("Copy failed")}
+
+var COL={complete:"#047857",sent:"#4F46E5",notSent:"#A5B4FC",waiting:"#F59E0B",declined:"#B42318"};
+function render(){
+  var q=$("filter").value.trim().toLowerCase(),list=S.clients.filter(function(c){return !q||c.name.toLowerCase().indexOf(q)>=0});
+  var t={sent:0,complete:0,todo:0,todoDone:0};S.clients.forEach(function(c){t.sent+=c.backlinks.sent;t.complete+=c.backlinks.complete;t.todo+=c.ownerTodo.req;t.todoDone+=c.ownerTodo.done});
+  var k=$("kpis");k.textContent="";
+  [[S.clients.length,"client portals"],[t.sent,"backlinks sent, waiting"],[t.complete,"backlinks complete"],[(t.todo-t.todoDone),"owner to-dos open"]].forEach(function(x){k.appendChild(el("div",{"class":"kpi"},[el("b",{text:String(x[0])}),el("span",{text:x[1]})]))});
+  var box=$("cards");box.textContent="";
+  if(!list.length){box.appendChild(el("div",{"class":"empty",text:q?"No client matches.":"No portals yet."}));return}
+  list.forEach(function(c){
+    var b=c.backlinks,stack=el("div",{"class":"stack",role:"img","aria-label":"Backlink status"}),leg=el("div",{"class":"legend"});
+    [["complete","Complete"],["sent","Sent"],["notSent","Not sent"],["waiting","Waiting approval"],["declined","Declined"]].forEach(function(p){
+      if(!b[p[0]])return;var i=el("i");i.style.width=(b[p[0]]/b.total*100)+"%";i.style.background=COL[p[0]];stack.appendChild(i);
+      var s=el("span",{text:b[p[0]]+" "+p[1].toLowerCase()});s.style.setProperty("--c",COL[p[0]]);leg.appendChild(s)});
+    var rows=el("dl",{"class":"rows"});function row(a,v){rows.appendChild(el("dt",{text:a}));rows.appendChild(el("dd",{text:v}))}
+    row("Backlinks",b.total?b.total+" tracked":"none yet");
+    row("Reddit",c.reddit.posts?c.reddit.posted+" of "+c.reddit.posts+" posted":"none yet");
+    row("Owner to-dos",c.ownerTodo.req?c.ownerTodo.done+" of "+c.ownerTodo.req+" done":"nothing asked");
+    row("Owner last active",c.lastOwner?when(c.lastOwner.at)+(c.lastOwner.by?" ("+c.lastOwner.by+")":""):"not yet");
+    row("Portal updated",when(c.contentUpdatedAt));
+    var ev=el("ul",{"class":"ev"});
+    (c.events||[]).forEach(function(e){var li=el("li",null,[el("time",{text:when(e.at)}),el("span",{"class":"tag "+e.kind,text:e.kind.replace("_"," ")}),el("span",{text:e.summary})]);
+      var u=safeUrl(e.evidence);if(u){li.appendChild(document.createTextNode(" "));li.appendChild(el("a",{href:u,target:"_blank",rel:"noopener noreferrer",text:"proof"}))}ev.appendChild(li)});
+    var act=c.events&&c.events.length?el("details",null,[el("summary",{text:"Activity ("+c.events.length+")"}),ev]):el("p",{"class":"sub",text:"No activity logged yet."});
+    var open=el("button",{"class":"btn main",type:"button",text:"Open portal"});open.addEventListener("click",function(){openPortal(c,open)});
+    var cp=el("button",{"class":"btn",type:"button",text:"Copy client link"});cp.addEventListener("click",function(){var u=safeUrl(c.url);if(u)copy(u);else toast("No link set")});
+    box.appendChild(el("article",{"class":"card"},[el("div",null,[el("h2",{text:c.name}),el("p",{"class":"sub",text:c.url||"no link set"})]),b.total?stack:null,b.total?leg:null,rows,act,el("div",{"class":"acts"},[open,cp])]));
+  });
+}
+var saved=sget(TKEY);
+if(saved){S.token=saved;api({action:"admin_overview",token:saved}).then(function(r){if(r.status===200)show(r.body);else showLock("")},function(){showLock("")})}else showLock("");
+})();
+</script>
+</body>
+</html>
