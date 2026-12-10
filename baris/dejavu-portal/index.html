@@ -340,7 +340,7 @@ var R={
   var cur=S.content.currentWeek,weeks=sec.weeks||{},biz=S.content.business||"you";
   var ST={ok:{cls:"s-ok",label:"Needs your OK",tile:"Your OK"},next:{cls:"s-next",label:"Up next",tile:"Up next"},sent:{cls:"s-sent",label:"Waiting on them",tile:"Waiting on them"},live:{cls:"s-live",label:"Live",tile:"Live"},pass:{cls:"s-pass",label:"Passed",tile:"Passed"}};
   function key(a){return sec.id+"."+a.id+".approved"}
-  function stage(a){var s=a.status||"Waiting for approval";if(s==="Complete")return"live";if(s==="Declined")return"pass";if(s==="Sent")return"sent";if(s==="Not sent")return"next";
+  function stage(a){var s=a.status||"Waiting for approval";if(s==="Complete")return"live";if(s==="Declined")return"pass";if(s==="Sent")return"sent";if(s==="Not sent"||s==="Ready to send"||s==="Approved")return"next";
     if(sec.type==="approvals"&&s!=="Waiting for approval")return"sent";return S.answers[key(a)]===true?"next":"ok"}
   function pill(st){return el("span",{"class":"st "+ST[st].cls,text:ST[st].label})}
   var items=sec.items||[],filter=null;
