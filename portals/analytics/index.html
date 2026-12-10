@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>AI Results · PickMe AI</title>
+<style>
+:root{--ink:#0B1324;--soft:#4A5468;--faint:#8590A3;--line:#E3E6EC;--bg:#F6F7F9;--card:#fff;--accent:#1E3A8A;--accent-soft:#EEF2FB;--ok:#0F7A55;--ok-soft:#E7F5EE;--bad:#B42318;--ai:#4F46E5;--all:#0F766E;--r:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+.hidden{display:none!important}
+#lock{min-height:100vh;display:grid;place-items:center;padding:24px}
+.lockcard{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:32px 28px;box-shadow:0 20px 50px -24px rgba(31,35,80,.35)}
+.mark{display:inline-flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
+.dot{width:22px;height:22px;border-radius:6px;background:var(--ink)}
+.lockcard h1{font-size:24px;line-height:1.2;margin:22px 0 6px;letter-spacing:-.02em}
+.lockcard p{margin:0 0 20px;color:var(--soft)}
+.field{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;outline:none}
+.field:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.primary{width:100%;margin-top:12px;padding:13px 16px;border:0;border-radius:12px;color:#fff;font-weight:600;background:var(--accent)}
+.primary:disabled{opacity:.6;cursor:default}
+#lockmsg{min-height:22px;margin-top:12px;color:var(--bad);font-size:14.5px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(245,246,250,.9);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.bar{max-width:920px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.grow{flex:1}
+.live{font-size:13.5px;color:var(--soft)}
+.btn{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:600;color:var(--soft)}
+.btn.on{border-color:var(--ink);color:var(--ink)}
+nav.tabs{max-width:920px;margin:0 auto;padding:0 18px 10px;display:flex;gap:8px;overflow-x:auto}
+main{max-width:920px;margin:0 auto;padding:22px 18px 80px;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card h2{margin:0 0 4px;font-size:18px;letter-spacing:-.01em}
+.sub{margin:0 0 14px;color:var(--soft);font-size:14.5px}
+.hero h1{margin:0 0 6px;font-size:26px;line-height:1.2;letter-spacing:-.02em}
+.hero .line{font-size:18px;line-height:1.5;margin:10px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.tile .lab{font-size:13.5px;color:var(--soft)}
+.tile .val{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile .val.none{font-size:20px;color:var(--faint);font-weight:600;padding:8px 0}
+.tile .note{font-size:13.5px;color:var(--soft)}
+.tile .note.up{color:var(--ok);font-weight:600}
+.bars{display:grid;grid-template-columns:minmax(110px,max-content) 1fr max-content max-content;gap:8px 12px;align-items:center;font-size:14.5px}
+.bars .b{height:16px;border-radius:3px;background:var(--ai);min-width:2px}
+.bars .b.gray{background:#9CA3AF}.bars .b.part{opacity:.45}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.bars .g{text-align:right;min-width:4.5em;color:var(--faint);font-variant-numeric:tabular-nums}
+.bars .g.up{color:var(--ok);font-weight:700}
+.funnel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.funnel div{border:1px solid var(--line);border-radius:12px;padding:12px 6px}
+.funnel b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.funnel span{font-size:13px;color:var(--soft)}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-size:12px;fill:var(--soft);font-family:inherit}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;color:var(--soft);font-size:13px;border-bottom:1px solid var(--line);padding:7px 8px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:7px 8px}
+th.n,td.n{text-align:right}td.z{color:var(--faint)}td.s{font-weight:700}td.yes{color:var(--ok)}
+.foot{font-size:13px;color:var(--soft);margin:12px 0 0}
+.err{color:var(--bad)}
+@media(max-width:560px){.funnel{grid-template-columns:repeat(2,minmax(0,1fr))}.bars{grid-template-columns:minmax(90px,max-content) 1fr max-content max-content;font-size:13.5px}}
+</style>
+</head>
+<body data-slug="admin" data-api="https://qlrcgpqwkwmglwrrvsqm.supabase.co/functions/v1/portal" data-data="https://script.google.com/macros/s/AKfycbzWpmdi52hbIq0VNg1_6y8Q4hhLxWyg5iTZW9VStdrFBZF0mCE25NoXYN5arqcRGSuzbg/exec">
+
+<div id="lock">
+  <form class="lockcard" id="lockform" autocomplete="off">
+    <div class="mark"><span class="dot"></span>PickMe AI</div>
+    <h1 id="locktitle">Your AI results</h1>
+    <p id="lockhint">Enter the passcode Ben gave you. It is the same one as your client portal.</p>
+    <input class="field" id="pass" type="password" placeholder="Passcode" aria-label="Passcode" autocapitalize="off" autocomplete="off" spellcheck="false">
+    <button class="primary" id="unlock" type="submit">Open</button>
+    <div id="lockmsg" role="alert"></div>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="bar">
+      <div class="mark"><span class="dot"></span>PickMe AI</div><span class="grow"></span>
+      <span class="live" id="live"></span>
+      <button class="btn" id="refresh" type="button">Refresh</button>
+      <button class="btn" id="signout" type="button">Sign out</button>
+    </div>
+    <nav class="tabs hidden" id="tabs" aria-label="Clients"></nav>
+  </header>
+  <main id="main"></main>
+</div>
+
+<script>
+(function(){
+"use strict";
+var SLUG=document.body.dataset.slug, API=document.body.dataset.api, DATA=document.body.dataset.data, ADMIN=SLUG==="admin";
+var TKEY=ADMIN?"pm-admin-token":"pm-portal-token-"+SLUG, S={token:null,clients:[],pick:0,generated:null};
+var $=function(id){return document.getElementById(id)};
+function el(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="text")e.textContent=attrs[k];else if(k==="class")e.className=attrs[k];else e.setAttribute(k,attrs[k])}(kids||[]).forEach(function(c){if(c)e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
+function sget(k){try{return window.sessionStorage.getItem(k)}catch(e){return null}}
+function sset(k,v){try{v===null?window.sessionStorage.removeItem(k):window.sessionStorage.setItem(k,v)}catch(e){}}
+function api(body){if(!ADMIN)body.slug=SLUG;return fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return{status:r.status,body:j}},function(){return{status:r.status,body:{}}})})}
+function getData(fresh){return fetch(DATA,{method:"POST",body:JSON.stringify({action:"analytics",slug:SLUG,token:S.token,fresh:!!fresh})}).then(function(r){return r.json()})}
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function d(s){var p=String(s).split("-");return MON[Number(p[1])-1]+" "+Number(p[2])}
+function wk(r){var a=String(r.a).split("-"),b=String(r.b).split("-");return a[1]===b[1]?MON[Number(a[1])-1]+" "+Number(a[2])+" – "+Number(b[2]):d(r.a)+" – "+d(r.b)}
+function n(x){return Number(x||0).toLocaleString("en-US")}
+function growth(r){return r.growth===null||r.growth===undefined?"":(r.growth>0?"+":"")+n(r.growth)+"%"+(r.plus&&r.growth>0?"+":"")}
+function b(t){return el("b",{text:t})}
+
+if(ADMIN){$("locktitle").textContent="Client AI results";$("lockhint").textContent="For Ben only. Enter the admin passcode.";$("pass").placeholder="Admin passcode"}
+function showLock(msg){$("app").classList.add("hidden");$("lock").classList.remove("hidden");$("lockmsg").textContent=msg||"";S.token=null;sset(TKEY,null);setTimeout(function(){$("pass").focus()},50)}
+$("lockform").addEventListener("submit",function(ev){
+  ev.preventDefault();var p=$("pass").value;if(!p.trim()){$("lockmsg").textContent="Enter the passcode.";return}
+  var bt=$("unlock");bt.disabled=true;bt.textContent="Opening…";$("lockmsg").textContent="";
+  api({action:ADMIN?"admin_unlock":"unlock",passcode:p}).then(function(r){
+    bt.disabled=false;bt.textContent="Open";
+    if(r.status===200&&r.body.token){$("pass").value="";S.token=r.body.token;sset(TKEY,S.token);open()}
+    else if(r.status===429)$("lockmsg").textContent="Too many tries. Wait "+(r.body.retryMinutes||15)+" minutes and try again.";
+    else if(r.status===401)$("lockmsg").textContent=ADMIN?"That passcode is not right.":"That passcode is not right. Check with Ben.";
+    else $("lockmsg").textContent="Could not open. Try again in a moment.";
+  },function(){bt.disabled=false;bt.textContent="Open";$("lockmsg").textContent="No connection. Check your internet and try again."});
+});
+$("signout").addEventListener("click",function(){showLock("Signed out.")});
+$("refresh").addEventListener("click",function(){load(true)});
+
+function open(){$("lock").classList.add("hidden");$("app").classList.remove("hidden");if(!S.clients.length)$("main").replaceChildren(el("div",{"class":"card"},[el("p",{"class":"sub",text:"Loading your numbers…"})]));load(false)}
+function load(manual){
+  if(!S.token)return;var bt=$("refresh");if(manual){bt.disabled=true;bt.textContent="Refreshing…"}
+  getData(manual).then(function(r){
+    bt.disabled=false;bt.textContent="Refresh";
+    if(!r||!r.ok){if(r&&r.error==="expired")showLock("Your session ended. Enter the passcode again.");else if(!S.clients.length)$("main").replaceChildren(el("div",{"class":"card"},[el("p",{"class":"sub err",text:"Could not load the numbers. Try Refresh in a moment."})]));return}
+    S.clients=r.clients||[];S.generated=r.generated;if(S.pick>=S.clients.length)S.pick=0;render();
+  },function(){bt.disabled=false;bt.textContent="Refresh";if(!S.clients.length)$("main").replaceChildren(el("div",{"class":"card"},[el("p",{"class":"sub err",text:"No connection. Check your internet and press Refresh."})]))});
+}
+setInterval(function(){if(!document.hidden)load(false)},300000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)load(false)});
+
+function lineChart(title,pts,color,launchKey,keys){
+  var W=860,H=170,L=30,R=30,T=34,B=26,box=el("div",{"class":"chart"});
+  var ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("role","img");
+  svg.setAttribute("aria-label",title+": "+pts.map(function(p){return d(p.k)+" "+p.v}).join(", "));
+  function add(tag,at,text){var e=document.createElementNS(ns,tag);for(var k in at)e.setAttribute(k,at[k]);if(text!==undefined)e.textContent=text;svg.appendChild(e);return e}
+  var max=Math.max.apply(null,pts.map(function(p){return p.v}).concat([1]));
+  var x=function(k){var i=keys.indexOf(k);return keys.length>1?L+i*(W-L-R)/(keys.length-1):W/2};
+  var y=function(v){return H-B-(v/max)*(H-B-T)};
+  add("text",{x:0,y:14,style:"font-weight:700;fill:"+color+";font-size:13px"},title);
+  add("line",{x1:0,x2:W,y1:H-B,y2:H-B,stroke:"#D5DAE3"});
+  if(launchKey&&keys.indexOf(launchKey)>0){var lx=(x(launchKey)+x(keys[keys.indexOf(launchKey)-1]))/2;add("line",{x1:lx,x2:lx,y1:20,y2:H-B,stroke:"#9CA3AF","stroke-dasharray":"4 4"});add("text",{x:lx+6,y:30},"Launch")}
+  if(pts.length>1)add("path",{d:pts.map(function(p,i){return(i?"L":"M")+x(p.k)+" "+y(p.v)}).join(" "),fill:"none",stroke:color,"stroke-width":2.5});
+  pts.forEach(function(p){add("circle",{cx:x(p.k),cy:y(p.v),r:3.5,fill:color});add("text",{x:x(p.k),y:y(p.v)-9,"text-anchor":"middle"},n(p.v))});
+  var every=keys.length>8?2:1;keys.forEach(function(k,i){if(i%every===0)add("text",{x:x(k),y:H-6,"text-anchor":"middle"},d(k))});
+  box.appendChild(svg);return box;
+}
+
+function view(c){
+  var out=[];
+  if(!c.milestone_date){out.push(el("div",{"class":"card"},[el("h2",{text:c.name}),el("p",{"class":"sub",text:"No launch date is set for this client yet."})]));return out}
+  var line=el("p",{"class":"line"},["Since "+d(c.milestone_date)+", AI tools sent you ",b(n(c.visits)+(c.visits===1?" visit":" visits"))]);
+  if(c.leadsTracked){line.appendChild(document.createTextNode(" and "));line.appendChild(b(n(c.leads)+(c.leads===1?" booking or lead":" bookings or leads")))}
+  if(c.revenue&&c.revenue.reported&&c.revenue.value>0){line.appendChild(document.createTextNode(", worth "));line.appendChild(b("$"+n(c.revenue.value)));line.appendChild(document.createTextNode(" in new business"))}
+  line.appendChild(document.createTextNode("."));
+  out.push(el("section",{"class":"card hero"},[el("h1",{text:c.name+": results from AI tools"}),el("p",{"class":"sub",text:"Since "+d(c.milestone_date)+" ("+c.milestone.toLowerCase()+")"+(c.refreshed?" · numbers updated "+c.refreshed+" ET":"")}),line]));
+
+  function tile(lab,val,note,none,up){return el("div",{"class":"tile"},[el("div",{"class":"lab",text:lab}),el("div",{"class":"val"+(none?" none":""),text:val}),el("div",{"class":"note"+(up?" up":""),text:note})])}
+  var rv=c.revenue||{},lg=c.lastGrowth;
+  out.push(el("section",{"class":"tiles"},[
+    tile("Bookings and leads from AI",c.leadsTracked?n(c.leads):"Not tracked yet","Online bookings and forms sent in after a visit from a named AI tool",!c.leadsTracked),
+    tile("Revenue from AI",rv.reported?"$"+n(rv.value):"Not reported yet",rv.reported?(rv.deals===1?"1 deal you reported":n(rv.deals)+" deals you reported"):"Tell Ben which leads became customers and it shows here",!rv.reported),
+    tile("Visits from AI",n(c.visits),lg&&lg.growth!==null?"Last full week: "+growth(lg)+" vs. before launch":"Since launch",false,lg&&lg.growth>0)
+  ]));
+
+  var bars=el("div",{"class":"bars"}),max=Math.max.apply(null,c.weeks.map(function(r){return r.total||0}).concat([1]));
+  c.weeks.forEach(function(r){
+    var bar=el("div",{"class":"b"+(r.before?" gray":"")+(r.partial?" part":"")});bar.style.width=Math.max(1,Math.round((r.total||0)/max*100))+"%";
+    var g=r.baseline?"baseline":r.growth!==null?growth(r):"so far";
+    bars.appendChild(el("div",{text:(r.baseline&&r.before?"Before launch":wk(r))+(r.partial?" (so far)":"")}));bars.appendChild(el("div",null,[bar]));
+    bars.appendChild(el("div",{"class":"v",text:n(r.total||0)}));bars.appendChild(el("div",{"class":"g"+(!r.baseline&&r.growth>0?" up":""),text:g}));
+  });
+  out.push(el("section",{"class":"card"},[el("h2",{text:"Visits from AI per week, and growth since launch"}),el("p",{"class":"sub",text:"Each bar is one week. The percentage compares it with the baseline week."}),bars]));
+
+  function fb(v,t){return el("div",null,[el("b",{text:v}),el("span",{text:t})])}
+  out.push(el("section",{"class":"card"},[el("h2",{text:"From AI answer to paying customer"}),el("p",{"class":"sub",text:"Since launch."}),el("div",{"class":"funnel"},[fb(n(c.visits),"Visits from AI"),fb(c.leadsTracked?n(c.leads):"—","Bookings and leads"),fb(rv.reported?n(rv.deals):"—","Customers"),fb(rv.reported?"$"+n(rv.value):"—","Revenue")])]));
+
+  var full=c.traffic.filter(function(t){return!t.partial});
+  if(full.length>=2){
+    var keys=full.map(function(t){return t.a}),ai={};c.weeks.forEach(function(r){if(!r.partial)ai[r.a]=r.total||0});
+    var aiPts=keys.filter(function(k){return ai[k]!==undefined}).map(function(k){return{k:k,v:ai[k]}}),allPts=full.map(function(t){return{k:t.a,v:t.value}});
+    var first=full.filter(function(t){return!t.before})[0],launch=first&&full.some(function(t){return t.before})?first.a:null;
+    var avg=function(a){return a.length?Math.round(a.reduce(function(x,t){return x+t.value},0)/a.length):null};
+    var bf=avg(full.filter(function(t){return t.before})),af=avg(full.filter(function(t){return!t.before}));
+    var note="Every visit to your site, from any source.";
+    if(bf!==null&&af!==null){var pct=bf>0?Math.round((af-bf)/bf*100):null;note="Every visit, from any source. Average week before launch: "+n(bf)+". Average full week since: "+n(af)+(pct!==null?" ("+(pct>0?"+":"")+pct+"%).":".")}
+    c.traffic.forEach(function(t){if(t.bot>0)note+=" Left out: "+n(t.bot)+" bot visits in a single hour on "+d(t.botDay)+"."});
+    out.push(el("section",{"class":"card"},[el("h2",{text:"Growth over time"}),el("p",{"class":"sub",text:note}),lineChart("Visits from AI",aiPts,"#4F46E5",launch,keys),lineChart("All visits to your site",allPts,"#0F766E",launch,keys),
+      el("p",{"class":"foot",text:"Visits from AI include visits from AI tools that don't pass along their name, which is a best estimate. Source: Google Analytics."})]));
+  }
+
+  var x=c.exact||{};
+  if(x.tracked){
+    var head=el("p",{"class":"sub"},["Since "+d(x.since)+": ",b(n(x.exact)+(x.exact===1?" visit":" visits"))," clicked through from a named AI tool, ",b(n(x.matched)+" matched"),(x.matched===1?" visit":" visits")+" right after an AI tool read the page, and ",b(n(x.bookings)+(x.bookings===1?" booking or lead":" bookings or leads"))," from AI tools."]);
+    var tb=el("tbody");
+    function td(v,strong){return el("td",{"class":"n"+(v?(strong?" s":""):" z"),text:n(v)})}
+    (x.tools||[]).forEach(function(r){tb.appendChild(el("tr",null,[el("td",{text:r.tool}),td(r.exact,1),td(r.matched,1),td(r.bookings,1),td(r.answer),td(r.index),td(r.training)]))});
+    if(!(x.tools||[]).length)tb.appendChild(el("tr",null,[el("td",{colspan:"7","class":"z",text:"No verified AI tool activity recorded yet."})]));
+    var t1=el("table",null,[el("thead",null,[el("tr",null,[el("th",{text:"AI tool"}),el("th",{"class":"n",text:"Clicked (exact)"}),el("th",{"class":"n",text:"Matched"}),el("th",{"class":"n",text:"Bookings & leads"}),el("th",{"class":"n",text:"Read to answer"}),el("th",{"class":"n",text:"Read for search"}),el("th",{"class":"n",text:"Read for training"})])]),tb]);
+    var vb=el("tbody");
+    (x.visits||[]).forEach(function(r){var read=r.read_secs===null||r.read_secs===undefined?el("td",{"class":"z",text:"Not seen"}):el("td",{"class":"yes",text:"Yes, "+(r.read_secs<90?r.read_secs+" seconds before":Math.round(r.read_secs/60)+" minutes before")});
+      vb.appendChild(el("tr",null,[el("td",{text:r.when}),el("td",{"class":"s",text:r.tool}),el("td",{text:r.how}),el("td",{text:r.path}),el("td",{text:r.device}),read]))});
+    if(!(x.visits||[]).length)vb.appendChild(el("tr",null,[el("td",{colspan:"6","class":"z",text:"No visits from AI tools recorded yet."})]));
+    var t2=el("table",null,[el("thead",null,[el("tr",null,[el("th",{text:"When (Boston time)"}),el("th",{text:"AI tool"}),el("th",{text:"How we know"}),el("th",{text:"Page"}),el("th",{text:"Device"}),el("th",{text:"AI read the page first"})])]),vb]);
+    out.push(el("section",{"class":"card"},[el("h2",{text:"Which AI tool sent each visitor"}),head,el("div",{"class":"wrap"},[t1]),el("h2",{text:"Latest visits from AI tools",style:"margin-top:20px"}),el("div",{"class":"wrap"},[t2]),
+      el("p",{"class":"foot",text:"Exact = the visit arrived carrying the AI tool's name. Matched = a visit with no source that landed on a page a verified AI tool had read in the 10 minutes before; it is a match, not proof. Not counted: "+n(x.fake)+" hits that used an AI tool's name without proof they came from that tool, and "+n(x.unlabeled)+" visits with no source and no AI read before them. Bookings and leads refresh each morning, so today's show up tomorrow."})]));
+  }else if(ADMIN){
+    out.push(el("section",{"class":"card"},[el("h2",{text:"Which AI tool sent each visitor"}),el("p",{"class":"sub",text:"Exact tracking is not set up on this client's site yet. It starts once the site sits behind Cloudflare with the PickMe tracker."})]));
+  }
+  return out;
+}
+
+function render(){
+  var tabs=$("tabs");tabs.replaceChildren();
+  if(ADMIN&&S.clients.length>1){tabs.classList.remove("hidden");S.clients.forEach(function(c,i){var t=el("button",{type:"button","class":"btn"+(i===S.pick?" on":""),text:c.name});t.addEventListener("click",function(){S.pick=i;render();window.scrollTo(0,0)});tabs.appendChild(t)})}
+  else tabs.classList.add("hidden");
+  var c=S.clients[ADMIN?S.pick:0];
+  $("live").textContent=S.generated?"Checked "+new Date(S.generated).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
+  if(!c){$("main").replaceChildren(el("div",{"class":"card"},[el("p",{"class":"sub",text:"No numbers yet."})]));return}
+  $("main").replaceChildren.apply($("main"),view(c));
+}
+
+var saved=sget(TKEY);
+if(saved){S.token=saved;open()}else showLock("");
+})();
+</script>
+</body>
+</html>
