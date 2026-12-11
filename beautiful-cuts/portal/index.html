@@ -154,6 +154,8 @@ details.wk{margin-top:8px}details.wk>summary{font-size:14px;color:var(--soft);fo
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 @media(max-width:600px){.hero h1{font-size:24px}.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}.fields{grid-template-columns:1fr}section.sec{padding:20px 16px}.bar .biz{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--accent)}
+.steps-l{margin:8px 0 12px;padding:12px 14px 12px 34px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--card,transparent);line-height:1.5}.steps-l li{margin:4px 0;overflow-wrap:anywhere}.steps-l.hidden{display:none}
 </style>
 </head>
 <body data-slug="beautiful-cuts" data-api="https://qlrcgpqwkwmglwrrvsqm.supabase.co/functions/v1/portal">
@@ -337,6 +339,15 @@ var R={
   if(!shown)box.appendChild(el("div",{"class":"empty",text:"Nothing waiting on you. Ben adds new outreach here each week."}));
  },
  tracker:function(sec,box){
+  /* Each item says who acts (Ben 2026-12-11: "make it easy, put yourself in the client's shoes"):
+     action "email" = Ben sends the note on the owner's OK; "ben" = Ben does it himself on the OK;
+     "owner" = the owner does it, with exact steps and a button straight to the page. */
+  var LABELS={email:{off:"Approve",on:"Approved ✓",toast:"Approved. Ben sends it."},ben:{off:"Approve",on:"Approved ✓",toast:"Approved. Ben takes care of it."},
+    owner:{off:"Mark done",on:"Done ✓",toast:"Thanks. Ben checks that it's live."}};
+  function kind(a){return LABELS[a.action]?a.action:"email"}
+  function mailText(a){return (a.contact?"To: "+a.contact+"\n":"")+(a.cc&&a.cc.length?"Copy: "+a.cc.join(", ")+"\n":"")+(a.subject?"Subject: "+a.subject+"\n":"")+((a.contact||a.subject)?"\n":"")+a.email}
+  function stepList(a,hide){var o=el("ol",{"class":"steps-l"+(hide?" hidden":""),"data-k":"s."+a.id});a.steps.forEach(function(x){var li=el("li");var p=String(x).split(/(https:\/\/[^\s]+)/);p.forEach(function(seg,ix){if(ix%2){var tail=(seg.match(/[.,;:)]+$/)||[""])[0];seg=seg.slice(0,seg.length-tail.length);li.appendChild(el("a",{href:seg,target:"_blank",rel:"noopener noreferrer",text:seg}));if(tail)li.appendChild(document.createTextNode(tail))}else if(seg)li.appendChild(document.createTextNode(seg))});o.appendChild(li)});return o}
+  function goLink(a){return a.go&&/^https:\/\//.test(a.go.url||"")?el("a",{"class":"btn sm",href:a.go.url,target:"_blank",rel:"noopener noreferrer",text:(a.go.label||"Open")+" ↗"}):null}
   var cur=S.content.currentWeek,weeks=sec.weeks||{},biz=S.content.business||"you";
   var ST={ok:{cls:"s-ok",label:"Needs your OK",tile:"Your OK"},next:{cls:"s-next",label:"Up next",tile:"Up next"},sent:{cls:"s-sent",label:"Waiting on them",tile:"Waiting on them"},live:{cls:"s-live",label:"Live",tile:"Live"},pass:{cls:"s-pass",label:"Passed",tile:"Passed"}};
   function key(a){return sec.id+"."+a.id+".approved"}
@@ -356,24 +367,29 @@ var R={
     var dl=el("dl");function d(k,v,href){if(!v)return;dl.appendChild(el("dt",{text:k}));var dd=el("dd");if(href&&/^https:\/\//.test(href))dd.appendChild(el("a",{href:href,target:"_blank",rel:"noopener noreferrer",text:v}));else dd.textContent=v;dl.appendChild(dd)}
     d("Why",a.why);d("Update",a.result,a.link);d("Next",a.next);d("Who",a.who);
     var body=el("div",{"class":"body"},[dl]);
-    if(a.email){body.appendChild(el("details",null,[el("summary",{text:"The email"}),a.subject?el("p",{"class":"sub",text:"Subject: "+a.subject}):null,el("pre",{"class":"mail",text:a.email})]))}
+    if(a.steps&&a.steps.length)body.appendChild(el("details",null,[el("summary",{text:"The steps"}),stepList(a,false)]));
+    var g=goLink(a);if(g)body.appendChild(el("div",{"class":"acts"},[g]));
+    if(a.email){body.appendChild(el("details",null,[el("summary",{text:"The email"}),el("pre",{"class":"mail",text:mailText(a)})]))}
     var r=el("details",{"class":"r","data-k":"r."+a.id},[el("summary",null,[pill(st),mid,rt,el("i",{"class":"chev","aria-hidden":"true"})]),body]);if(draw.keep&&draw.keep["r."+a.id])r.open=true;return r}
   function draw(){
     var c={ok:0,next:0,sent:0,live:0,pass:0};items.forEach(function(a){c[stage(a)]++});
     Object.keys(tiles).forEach(function(k){tiles[k].firstChild.textContent=String(c[k]);tiles[k].setAttribute("aria-pressed",filter===k?"true":"false")});
     note.textContent="";note.appendChild(el("span",{text:filter?("Showing: "+ST[filter].label):(items.length+" sites"+(c.pass?" · "+c.pass+" passed":""))}));
     if(filter){var clr=el("button",{type:"button",text:"Show all"});clr.addEventListener("click",function(){filter=null;draw()});note.appendChild(clr)}
-    var keep={};[].forEach.call(box.querySelectorAll("details[data-k][open], pre[data-k]:not(.hidden)"),function(e){keep[e.dataset.k]=1});
+    var keep={};[].forEach.call(box.querySelectorAll("details[data-k][open], pre[data-k]:not(.hidden), ol[data-k]:not(.hidden)"),function(e){keep[e.dataset.k]=1});
     draw.keep=keep;okwrap.textContent="";listwrap.textContent="";
     var oks=items.filter(function(a){return (a.status||"Waiting for approval")==="Waiting for approval"});
     if((!filter||filter==="ok"||filter==="next")&&oks.length){okwrap.appendChild(el("h3",{"class":"band",text:"Needs your OK"}));
       oks.forEach(function(a){var k=key(a),t=el("div",{"class":"t"},[el("h4",{text:a.site}),el("p",{text:a.ask||""})]);
-        var acts=el("div",{"class":"acts",style:"margin-top:0"});
-        if(a.email){var v=el("button",{type:"button","class":"btn sm",text:"Read email"});var pre=el("pre",{"class":"mail"+(keep["m."+a.id]?"":" hidden"),"data-k":"m."+a.id,text:(a.subject?"Subject: "+a.subject+"\n\n":"")+a.email});
+        var acts=el("div",{"class":"acts",style:"margin-top:0"}),act=kind(a),pre=null,ol=null;
+        if(a.email){var v=el("button",{type:"button","class":"btn sm",text:"Read email"});pre=el("pre",{"class":"mail"+(keep["m."+a.id]?"":" hidden"),"data-k":"m."+a.id,text:mailText(a)});
           if(keep["m."+a.id])v.textContent="Hide email";v.addEventListener("click",function(){pre.classList.toggle("hidden");v.textContent=pre.classList.contains("hidden")?"Read email":"Hide email"});acts.appendChild(v)}
-        var on=S.answers[k]===true,ok=el("button",{type:"button","class":"btn sm dark","aria-pressed":on?"true":"false",text:on?"Approved ✓":"Approve"});
-        ok.addEventListener("click",function(){var v=!(S.answers[k]===true);put(k,v);if(v)toast("Approved. Ben sends it.",function(){put(k,false)})});acts.appendChild(ok);
-        var card=el("div",{"class":"okcard"},[t,acts]);okwrap.appendChild(card);if(a.email)okwrap.appendChild(pre)})}
+        if(a.steps&&a.steps.length){var sv=el("button",{type:"button","class":"btn sm",text:keep["s."+a.id]?"Hide the steps":"See the steps"});ol=stepList(a,!keep["s."+a.id]);
+          sv.addEventListener("click",function(){ol.classList.toggle("hidden");sv.textContent=ol.classList.contains("hidden")?"See the steps":"Hide the steps"});acts.appendChild(sv)}
+        var g=goLink(a);if(g)acts.appendChild(g);
+        var L=LABELS[act],on=S.answers[k]===true,ok=el("button",{type:"button","class":"btn sm dark","aria-pressed":on?"true":"false",text:on?L.on:L.off});
+        ok.addEventListener("click",function(){var v=!(S.answers[k]===true);put(k,v);if(v)toast(L.toast,function(){put(k,false)})});acts.appendChild(ok);
+        var card=el("div",{"class":"okcard"},[t,acts]);okwrap.appendChild(card);if(ol)okwrap.appendChild(ol);if(pre)okwrap.appendChild(pre)})}
     var shown=items.filter(function(a){var s=stage(a);return filter?s===filter:true});
     if(!filter)shown=shown.filter(function(a){return oks.indexOf(a)<0});
     var order={ok:0,next:1,sent:2,live:3,pass:4};shown.sort(function(x,y){return order[stage(x)]-order[stage(y)]});
