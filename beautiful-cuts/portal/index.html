@@ -156,9 +156,43 @@ details.wk{margin-top:8px}details.wk>summary{font-size:14px;color:var(--soft);fo
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--accent)}
 .steps-l{margin:8px 0 12px;padding:12px 14px 12px 34px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--card,transparent);line-height:1.5}.steps-l li{margin:4px 0;overflow-wrap:anywhere}.steps-l.hidden{display:none}
+/* results view */
+.rx-h{margin:0 0 4px;font-size:24px;line-height:1.2;letter-spacing:-.02em}
+.rx-h2{margin:0 0 4px;font-size:18px;letter-spacing:-.01em}
+.rx-sub{margin:0;color:var(--soft);font-size:14.5px}
+.rx-line{font-size:18px;line-height:1.5;margin:12px 0 0}
+.rx-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:18px}
+.rx-tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.rx-lab{font-size:13.5px;color:var(--soft)}
+.rx-val{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}
+.rx-val.none{font-size:20px;color:var(--faint);font-weight:600;padding:8px 0}
+.rx-note{font-size:13.5px;color:var(--soft)}.rx-note.up{color:var(--ok);font-weight:600}
+.rx-bars{display:grid;grid-template-columns:minmax(110px,max-content) 1fr max-content max-content;gap:8px 12px;align-items:center;font-size:14.5px;margin-top:14px}
+.rx-b{height:16px;border-radius:3px;background:#4F46E5;min-width:2px}.rx-b.gray{background:#9CA3AF}.rx-b.part{opacity:.45}
+.rx-v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.rx-g{text-align:right;min-width:4.5em;color:var(--faint);font-variant-numeric:tabular-nums}.rx-g.up{color:var(--ok);font-weight:700}
+.rx-foot{font-size:13px;color:var(--soft);margin:14px 0 0}
+.rx-msg{color:var(--soft)}.rx-msg.err{color:var(--bad)}
+/* home: two choices */
+.home{max-width:920px;margin:0 auto;padding:30px 18px 70px}
+.home h1{margin:0 0 4px;font-size:28px;line-height:1.2;letter-spacing:-.02em}
+.home>p{margin:0;color:var(--soft)}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+.pick{text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,box-shadow .15s;color:var(--ink)}
+.pick:hover,.pick:focus-visible{border-color:var(--ink);box-shadow:0 12px 32px -20px rgba(31,35,80,.45);outline:none}
+.pick .k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.pick h2{margin:0;font-size:21px;line-height:1.25;letter-spacing:-.015em}
+.pick p{margin:0;color:var(--soft);font-size:15px}
+.pick .peek{margin-top:10px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.pick .go{margin-top:auto;padding-top:14px;color:var(--accent);font-weight:700}
+nav.views{max-width:920px;margin:0 auto;padding:0 18px 10px;display:flex;gap:8px;flex-wrap:wrap}
+.vbtn{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:14.5px;font-weight:700;color:var(--soft)}
+.vbtn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.markbtn{border:0;background:none;padding:0;cursor:pointer}
+@media(max-width:640px){.choice{grid-template-columns:1fr}.rx-bars{font-size:13.5px;grid-template-columns:minmax(90px,max-content) 1fr max-content max-content}.rx-val{font-size:30px}}
 </style>
 </head>
-<body data-slug="beautiful-cuts" data-api="https://qlrcgpqwkwmglwrrvsqm.supabase.co/functions/v1/portal">
+<body data-slug="beautiful-cuts" data-api="https://qlrcgpqwkwmglwrrvsqm.supabase.co/functions/v1/portal" data-data="https://script.google.com/macros/s/AKfycbzWpmdi52hbIq0VNg1_6y8Q4hhLxWyg5iTZW9VStdrFBZF0mCE25NoXYN5arqcRGSuzbg/exec">
 
 <div id="lock">
   <form class="lockcard" id="lockform" autocomplete="off">
@@ -173,10 +207,20 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--ac
 
 <div id="app" class="hidden">
   <header class="top">
-    <div class="bar"><div class="mark"><span class="dot"></span>PickMe AI</div><span class="biz" id="biz"></span><span class="grow"></span><span class="pill" id="save"><i></i><span>All changes saved</span></span></div>
+    <div class="bar"><button class="mark markbtn" id="homebtn" type="button" aria-label="Back to the start"><span class="dot"></span>PickMe AI</button><span class="biz" id="biz"></span><span class="grow"></span><span class="pill" id="save"><i></i><span>All changes saved</span></span></div>
+    <nav class="views hidden" id="views" aria-label="Views"><button class="vbtn" type="button" data-view="results">Your results from AI</button><button class="vbtn" type="button" data-view="plan">Your plan to get recommended by AI</button></nav>
     <nav class="tabs" id="tabs" aria-label="Sections"></nav>
   </header>
-  <main>
+  <div class="home" id="homeview">
+    <h1 id="hello">Welcome</h1>
+    <p>What would you like to see?</p>
+    <div class="choice">
+      <button class="pick" type="button" data-view="results"><span class="k">Results</span><h2>Your results from AI</h2><p>How many people ChatGPT, Gemini and other AI tools sent to your website, and how many booked or reached out.</p><span class="peek" id="peekres">Loading…</span><span class="go">See your results →</span></button>
+      <button class="pick" type="button" data-view="plan"><span class="k">To-do list</span><h2>Your plan to get recommended by AI</h2><p>The few things we need from you, the websites we are getting you listed on, and our Reddit posts.</p><span class="peek" id="peekplan"></span><span class="go">Open your plan →</span></button>
+    </div>
+  </div>
+  <main id="resultsview" class="hidden"><div id="results"></div></main>
+  <main id="planview" class="hidden">
     <div class="hero">
       <h1 id="h1"></h1><p id="intro"></p>
       <div class="meta"><span id="count"></span><div class="track" aria-hidden="true"><span id="bar"></span></div></div>
@@ -295,7 +339,7 @@ function progress(){
     var tag=document.querySelector('[data-tag="'+sec.id+'"]'),tb=document.querySelector('[data-tabn="'+sec.id+'"]');
     if(ks.length){var left=ks.length-d;if(tag){tag.textContent=left?"Needs your team":"Done";tag.className="tag"+(left?"":" done")}if(tb){tb.textContent=left?String(left):"✓";tb.className=left?"":"done"}}
   });
-  $("count").textContent=done+" of "+total+" done";$("bar").style.width=(total?Math.round(done/total*100):0)+"%";
+  $("count").textContent=done+" of "+total+" done";var lf=total-done;$("peekplan").textContent=total?(lf?lf+(lf===1?" thing waits on you":" things wait on you")+" · "+done+" of "+total+" done":"You're all caught up · "+total+" of "+total+" done"):"Nothing needed from you right now";$("bar").style.width=(total?Math.round(done/total*100):0)+"%";
 }
 function refresh(force){binders.forEach(function(f){f(force?false:undefined)});progress()}
 function stamp(){$("upd").textContent="Live. Last checked "+when(new Date().toISOString())+"."}
@@ -454,10 +498,96 @@ function spy(){
 }
 function goTo(id){var s=$("s-"+id);if(!s)return;var y=s.getBoundingClientRect().top+window.pageYOffset-(document.querySelector("header.top").offsetHeight+14);
   var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:Math.max(0,y),behavior:calm?"auto":"smooth"})}
+/* ---------- results (shared by client portals and the admin page) ---------- */
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function rxD(s){var p=String(s).split("-");return MON[Number(p[1])-1]+" "+Number(p[2])}
+function rxWk(r){var a=String(r.a).split("-"),b=String(r.b).split("-");return a[1]===b[1]?MON[Number(a[1])-1]+" "+Number(a[2])+" – "+Number(b[2]):rxD(r.a)+" – "+rxD(r.b)}
+function rxN(x){return Number(x||0).toLocaleString("en-US")}
+function rxG(r){return r.growth===null||r.growth===undefined?"":(r.growth>0?"+":"")+rxN(r.growth)+"%"+(r.plus&&r.growth>0?"+":"")}
+function rxPeek(c){
+  if(!c||!c.milestone_date)return "Not measured yet";
+  return rxN(c.visits)+(c.visits===1?" visit":" visits")+" from AI since "+rxD(c.milestone_date)+(c.leadsTracked?" · "+rxN(c.leads)+(c.leads===1?" booking or lead":" bookings or leads"):"");
+}
+function rxBlock(c,cardCls,title){
+  var out=[],B=function(t){return el("b",{text:t})},T=function(t){return document.createTextNode(t)};
+  if(!c.milestone_date){out.push(el("section",{"class":cardCls},[el("h2",{text:title||c.name}),el("p",{"class":"rx-sub",text:"Results start counting from the launch date, which Ben sets."})]));return out}
+  var line=el("p",{"class":"rx-line"},[T("Since "+rxD(c.milestone_date)+", AI tools sent you "),B(rxN(c.visits)+(c.visits===1?" visit":" visits"))]);
+  if(c.leadsTracked){line.appendChild(T(" and "));line.appendChild(B(rxN(c.leads)+(c.leads===1?" booking or lead":" bookings or leads")))}
+  if(c.revenue&&c.revenue.reported&&c.revenue.value>0){line.appendChild(T(", worth "));line.appendChild(B("$"+rxN(c.revenue.value)));line.appendChild(T(" in new business"))}
+  line.appendChild(T("."));
+  out.push(el("section",{"class":cardCls},[el("h2",{"class":"rx-h",text:title||c.name}),el("p",{"class":"rx-sub",text:"Since "+rxD(c.milestone_date)+" ("+String(c.milestone||"launch").toLowerCase()+")"+(c.refreshed?" · numbers updated "+c.refreshed+" ET":"")}),line]));
+  function tile(lab,val,note,none,up){return el("div",{"class":"rx-tile"},[el("div",{"class":"rx-lab",text:lab}),el("div",{"class":"rx-val"+(none?" none":""),text:val}),el("div",{"class":"rx-note"+(up?" up":""),text:note})])}
+  var rv=c.revenue||{},lg=c.lastGrowth;
+  out.push(el("div",{"class":"rx-tiles"},[
+    tile("Visits from AI",rxN(c.visits),lg&&lg.growth!==null&&lg.growth!==undefined?"Last full week: "+rxG(lg)+" vs. before launch":"Since launch",false,lg&&lg.growth>0),
+    tile("Bookings and leads from AI",c.leadsTracked?rxN(c.leads):"Not tracked yet",c.leadsTracked?"Booked, called, emailed or sent a form after a visit from an AI tool":"Starts once booking clicks are tracked on the site",!c.leadsTracked),
+    tile("Revenue from AI",rv.reported?"$"+rxN(rv.value):"Not reported yet",rv.reported?(rv.deals===1?"1 deal reported":rxN(rv.deals)+" deals reported"):"Tell Ben which leads became customers and it shows here",!rv.reported)
+  ]));
+  var weeks=(c.weeks||[]);
+  if(weeks.length){
+    var bars=el("div",{"class":"rx-bars"}),max=Math.max.apply(null,weeks.map(function(r){return r.total||0}).concat([1]));
+    weeks.forEach(function(r){
+      var bar=el("div",{"class":"rx-b"+(r.before?" gray":"")+(r.partial?" part":"")});bar.style.width=Math.max(1,Math.round((r.total||0)/max*100))+"%";
+      var g=r.baseline?"baseline":(r.growth!==null&&r.growth!==undefined)?rxG(r):"so far";
+      bars.appendChild(el("div",{text:(r.baseline&&r.before?"Before launch":rxWk(r))+(r.partial?" (so far)":"")}));bars.appendChild(el("div",null,[bar]));
+      bars.appendChild(el("div",{"class":"rx-v",text:rxN(r.total||0)}));bars.appendChild(el("div",{"class":"rx-g"+(!r.baseline&&r.growth>0?" up":""),text:g}));
+    });
+    out.push(el("section",{"class":cardCls},[el("h2",{"class":"rx-h2",text:"Visits from AI each week"}),el("p",{"class":"rx-sub",text:"The percentage compares each week with the week before launch."}),bars,
+      el("p",{"class":"rx-foot",text:"Includes visits from AI apps that don't pass along their name, which is a best estimate. Source: Google Analytics."})]));
+  }
+  return out;
+}
+
+var DATA=document.body.dataset.data,VIEW="home",RX={loading:false,data:null,missing:false,err:false,at:0};
+function loadResults(force){
+  if(!S.token||RX.loading)return;
+  if(!force&&RX.at&&Date.now()-RX.at<300000){drawResults();return}
+  RX.loading=true;if(!RX.at)drawResults();
+  fetch(DATA,{method:"POST",body:JSON.stringify({action:"analytics",slug:SLUG,token:S.token,fresh:!!force})}).then(function(r){return r.json()}).then(function(j){
+    RX.loading=false;RX.at=Date.now();RX.err=false;
+    if(j&&j.ok){RX.data=(j.clients||[])[0]||null;RX.missing=!RX.data}
+    else if(j&&j.error==="unknown"){RX.data=null;RX.missing=true}
+    else{RX.err=!RX.data}
+    drawResults();
+  },function(){RX.loading=false;RX.at=Date.now();RX.err=!RX.data;drawResults()});
+}
+function drawResults(){
+  var box=$("results"),peek=$("peekres");box.textContent="";
+  if(RX.data){
+    peek.textContent=rxPeek(RX.data);
+    rxBlock(RX.data,"sec","What AI has brought you").forEach(function(n){box.appendChild(n)});
+    var go=el("button",{"class":"cta",type:"button",text:"Open your plan to get more →"});go.addEventListener("click",function(){setView("plan")});
+    box.appendChild(el("section",{"class":"sec"},[el("h2",{"class":"rx-h2",text:"Want more of these?"}),el("p",{"class":"rx-sub",text:"Your plan shows what we are doing next and the few things we need from you."}),el("div",{"class":"acts"},[go])]));
+    return;
+  }
+  var msg,cls="rx-msg";
+  if(RX.missing){peek.textContent="Not measured yet";msg="We are not measuring visits to your website yet. Your numbers show up here once Google Analytics is connected to your site, which Ben sets up for you at no cost. Until then, your plan shows everything we are doing."}
+  else if(RX.err){peek.textContent="Could not load right now";msg="Your numbers could not load right now. Try again in a minute.";cls+=" err"}
+  else{peek.textContent="Loading…";msg="Loading your numbers…"}
+  var kids=[el("h2",{"class":"rx-h",text:"What AI has brought you"}),el("p",{"class":cls,text:msg})];
+  if(RX.missing){var g=el("button",{"class":"cta",type:"button",text:"Open your plan →"});g.addEventListener("click",function(){setView("plan")});kids.push(el("div",{"class":"acts"},[g]))}
+  if(RX.err){var t=el("button",{"class":"btn",type:"button",text:"Try again"});t.addEventListener("click",function(){loadResults(true)});kids.push(el("div",{"class":"acts"},[t]))}
+  box.appendChild(el("section",{"class":"sec"},kids));
+}
+function applyView(){
+  var h=(location.hash||"").replace("#",""),v=h==="results"||h==="plan"?h:"home";VIEW=v;
+  $("homeview").classList.toggle("hidden",v!=="home");$("resultsview").classList.toggle("hidden",v!=="results");$("planview").classList.toggle("hidden",v!=="plan");
+  $("views").classList.toggle("hidden",v==="home");$("tabs").classList.toggle("hidden",v!=="plan");
+  [].forEach.call(document.querySelectorAll(".vbtn"),function(b){var on=b.dataset.view===v;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false")});
+  if(v==="results")loadResults(false);
+  window.scrollTo(0,0);
+}
+function setView(v){var want=v==="home"?"":"#"+v;if((location.hash||"")===want){applyView();return}
+  if(v==="home"){try{history.pushState(null,"",location.pathname+location.search)}catch(e){location.hash=""}applyView()}else location.hash=v}
+window.addEventListener("hashchange",applyView);window.addEventListener("popstate",applyView);
+[].forEach.call(document.querySelectorAll("[data-view]"),function(b){b.addEventListener("click",function(){setView(b.dataset.view)})});
+$("homebtn").addEventListener("click",function(){setView("home")});
+setInterval(function(){if(VIEW==="results"&&!document.hidden&&S.token)loadResults(false)},300000);
 function boot(data){
   if(!data.content){$("lockmsg").textContent="This portal is not set up yet. Tell Ben.";return}
   S.content=data.content;S.answers=data.answers||{};S.meta=data.meta||{};S.pending={};
-  $("who").value=lget(WKEY)||"";$("lock").classList.add("hidden");$("app").classList.remove("hidden");render();stamp();window.scrollTo(0,0);
+  $("who").value=lget(WKEY)||"";$("lock").classList.add("hidden");$("app").classList.remove("hidden");render();stamp();
+  $("hello").textContent="Welcome, "+(S.content.business||"");applyView();loadResults(false);
 }
 $("who").addEventListener("input",function(){lset(WKEY,$("who").value)});
 
