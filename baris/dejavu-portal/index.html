@@ -328,7 +328,7 @@ var R={
   bands.forEach(function(band){
     var list=sec.items.filter(function(a){return !isSent(a)&&band.test(a)});if(!list.length)return;shown+=list.length;
     box.appendChild(el("h3",{"class":"band",text:band.title}));
-    list.forEach(function(a){var k=sec.id+"."+a.id+".approved";var st=el("span",{"class":"status"});bind(function(){var ok=S.answers[k]===true;st.textContent=ok?"Approved. Ben sends it this week.":"Waiting for approval";st.className="status"+(ok?" ok":"")});
+    list.forEach(function(a){var k=sec.id+"."+a.id+".approved";var st=el("span",{"class":"status"});bind(function(){var ok=S.answers[k]===true;st.textContent=ok?"Approved. It goes out the next morning.":"Waiting for approval";st.className="status"+(ok?" ok":"")});
       var it=el("div",{"class":"item"},[el("div",{"class":"itemhead"},[el("div",null,[el("h4",{text:a.site}),el("p",{"class":"sub",text:a.why}),el("p",{"class":"sub",text:"Ben asks them to: "+a.ask})]),st]),
         el("details",null,[el("summary",{text:"Read the email"}),el("p",{"class":"sub",text:"Subject: "+a.subject}),el("pre",{"class":"mail",text:a.email})])]);
       if(a.contact)it.appendChild(el("div",{"class":"note"},[text(sec.id+"."+a.id+".contact","Know someone there? Name or email (optional)")]));
