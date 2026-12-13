@@ -190,7 +190,34 @@ nav.views{max-width:920px;margin:0 auto;padding:0 18px 10px;display:flex;gap:8px
 .vbtn.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .markbtn{border:0;background:none;padding:0;cursor:pointer}
 @media(max-width:640px){.choice{grid-template-columns:1fr}.rx-bars{font-size:13.5px;grid-template-columns:minmax(90px,max-content) 1fr max-content max-content}.rx-val{font-size:30px}}
+/* start screen, dark console (option A) */
+body.dkb{background:#0A0B0F}body.dkb footer{color:#8B92A5}body.dkb footer a{color:#5EEAD4}
+.home.dk{max-width:none;padding:0;background:#0A0B0F;color:#E8EAF0;min-height:calc(100vh - 90px)}
+.dk-in{max-width:1080px;margin:0 auto;padding:32px 24px 56px}
+.dk-top{display:flex;align-items:center;gap:12px;font-size:16px}
+.dk-dot{width:22px;height:22px;border-radius:6px;background:#5EEAD4}
+.dk-mono,.dk-path,.dk-live,.dk-kick,.dk-lab,.dk-ft b,.dk-prog span{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+.dk-path{font-size:13px;color:#8B92A5}
+.dk-live{display:flex;align-items:center;gap:8px;font-size:12px;color:#5EEAD4}.dk-live i{width:7px;height:7px;border-radius:50%;background:#5EEAD4}
+.dk-out{border:1px solid #22263A;background:transparent;color:#8B92A5;border-radius:999px;padding:5px 12px;font-size:13px}
+.dk-kick{margin-top:64px;font-size:12px;letter-spacing:.12em;color:#8B92A5}
+.home.dk h1{margin:10px 0 0;font-size:44px;font-weight:600;letter-spacing:-.02em;color:#E8EAF0}
+.dk-grid{margin-top:40px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.dk-card{text-align:left;background:#11131A;border:1px solid #22263A;border-radius:16px;padding:28px;color:#E8EAF0;display:flex;flex-direction:column;gap:16px;min-height:330px;transition:border-color .15s,transform .15s}
+.dk-card:hover,.dk-card:focus-visible{border-color:#5EEAD4;outline:none;transform:translateY(-2px)}
+.dk-card.warm:hover,.dk-card.warm:focus-visible{border-color:#FBBF24}
+.dk-lab{font-size:12px;letter-spacing:.1em;color:#5EEAD4}.warm .dk-lab{color:#FBBF24}
+.dk-big{display:flex;align-items:baseline;gap:12px}.dk-big span{font-size:72px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}.dk-big small{font-size:16px;color:#8B92A5}
+.dk-spark{display:flex;align-items:flex-end;gap:6px;height:44px}.dk-spark i{width:22px;border-radius:3px;background:#3B8F86}.dk-spark i.pk{background:#5EEAD4}.dk-spark i.pre{background:#2A2F42}.dk-spark i.so{opacity:.5}
+.dk-ft{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px}.dk-ft b{font-weight:500;color:#8B92A5}.dk-ft b.to{color:#E8EAF0}.dk-ft .ar{color:#5EEAD4}
+.dk-ft em{font-style:normal;padding:3px 10px;border-radius:999px;background:#0E3B33;color:#5EEAD4;font-weight:700;font-size:14px}.dk-ft em.dn{background:#3B1414;color:#FCA5A5}
+.dk-ft small{color:#8B92A5;font-size:13px}
+.dk-rows{display:flex;flex-direction:column;gap:8px}.dk-rows .dk-ft{font-size:14px}.dk-rows .nm{min-width:150px;color:#E8EAF0;font-weight:600}
+.dk-prog{display:flex;flex-direction:column;gap:8px}.dk-prog div{height:6px;background:#22263A;border-radius:999px;overflow:hidden}.dk-prog i{display:block;height:100%;width:0;background:#FBBF24;transition:width .5s}.dk-prog span{font-size:12px;color:#8B92A5}
+.dk-foot{display:flex;align-items:center;gap:10px;margin-top:auto;font-size:15px;color:#8B92A5}.dk-go{color:#5EEAD4;font-weight:600;white-space:nowrap}.warm .dk-go{color:#FBBF24}
+@media(max-width:720px){.dk-grid{grid-template-columns:1fr}.home.dk h1{font-size:32px}.dk-kick{margin-top:40px}.dk-big span{font-size:60px}.dk-card{min-height:0}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body data-slug="sp-agency" data-api="https://qlrcgpqwkwmglwrrvsqm.supabase.co/functions/v1/portal" data-data="https://script.google.com/macros/s/AKfycbzWpmdi52hbIq0VNg1_6y8Q4hhLxWyg5iTZW9VStdrFBZF0mCE25NoXYN5arqcRGSuzbg/exec">
 
@@ -211,14 +238,15 @@ nav.views{max-width:920px;margin:0 auto;padding:0 18px 10px;display:flex;gap:8px
     <nav class="views hidden" id="views" aria-label="Views"><button class="vbtn" type="button" data-view="results">Your results from AI</button><button class="vbtn" type="button" data-view="plan">Your plan to get recommended by AI</button></nav>
     <nav class="tabs" id="tabs" aria-label="Sections"></nav>
   </header>
-  <div class="home" id="homeview">
-    <h1 id="hello">Welcome</h1>
-    <p>What would you like to see?</p>
-    <div class="choice">
-      <button class="pick" type="button" data-view="results"><span class="k">Results</span><h2>Your results from AI</h2><p>How many people ChatGPT, Gemini and other AI tools sent to your website, and how many booked or reached out.</p><span class="peek" id="peekres">Loading…</span><span class="go">See your results →</span></button>
-      <button class="pick" type="button" data-view="plan"><span class="k">To-do list</span><h2>Your plan to get recommended by AI</h2><p>The few things we need from you, the websites we are getting you listed on, and our Reddit posts.</p><span class="peek" id="peekplan"></span><span class="go">Open your plan →</span></button>
+  <div class="home dk" id="homeview"><div class="dk-in">
+    <div class="dk-top"><span class="dk-dot" aria-hidden="true"></span><b>PickMe AI</b><span class="dk-path" id="dkpath"></span><span class="grow"></span><span class="dk-live"><i></i>LIVE</span></div>
+    <div class="dk-kick">SELECT A VIEW</div>
+    <h1 id="hello">Welcome back.</h1>
+    <div class="dk-grid">
+      <button class="dk-card" type="button" data-view="results"><span class="dk-lab">01 / RESULTS</span><span class="dk-big"><span id="rxBig">—</span><small>visits from AI</small></span><span id="rxSparkBox"></span><span id="rxGrow"></span><span class="dk-foot"><span id="peekres">Loading…</span><span class="grow"></span><span class="dk-go">Open →</span></span></button>
+      <button class="dk-card warm" type="button" data-view="plan"><span class="dk-lab">02 / TO-DO LIST</span><span class="dk-big"><span id="tdBig">—</span><small id="tdSmall">waiting on you</small></span><span class="dk-prog"><div><i id="tdBar"></i></div><span id="tdDone"></span></span><span class="dk-foot"><span>Backlinks · Reddit · Your asks</span><span class="grow"></span><span class="dk-go">Open →</span></span></button>
     </div>
-  </div>
+  </div></div>
   <main id="resultsview" class="hidden"><div id="results"></div></main>
   <main id="planview" class="hidden">
     <div class="hero">
@@ -339,7 +367,7 @@ function progress(){
     var tag=document.querySelector('[data-tag="'+sec.id+'"]'),tb=document.querySelector('[data-tabn="'+sec.id+'"]');
     if(ks.length){var left=ks.length-d;if(tag){tag.textContent=left?"Needs your team":"Done";tag.className="tag"+(left?"":" done")}if(tb){tb.textContent=left?String(left):"✓";tb.className=left?"":"done"}}
   });
-  $("count").textContent=done+" of "+total+" done";var lf=total-done;$("peekplan").textContent=total?(lf?lf+(lf===1?" thing waits on you":" things wait on you")+" · "+done+" of "+total+" done":"You're all caught up · "+total+" of "+total+" done"):"Nothing needed from you right now";$("bar").style.width=(total?Math.round(done/total*100):0)+"%";
+  $("count").textContent=done+" of "+total+" done";var lf=total-done;$("tdBig").textContent=String(lf);$("tdSmall").textContent=lf===1?"waiting on you":lf?"waiting on you":"all caught up";$("tdBar").style.width=(total?Math.round(done/total*100):0)+"%";$("tdDone").textContent=done+" / "+total+" DONE";$("bar").style.width=(total?Math.round(done/total*100):0)+"%";
 }
 function refresh(force){binders.forEach(function(f){f(force?false:undefined)});progress()}
 function stamp(){$("upd").textContent="Live. Last checked "+when(new Date().toISOString())+"."}
@@ -519,7 +547,7 @@ function rxBlock(c,cardCls,title){
   function tile(lab,val,note,none,up){return el("div",{"class":"rx-tile"},[el("div",{"class":"rx-lab",text:lab}),el("div",{"class":"rx-val"+(none?" none":""),text:val}),el("div",{"class":"rx-note"+(up?" up":""),text:note})])}
   var rv=c.revenue||{},lg=c.lastGrowth;
   out.push(el("div",{"class":"rx-tiles"},[
-    tile("Visits from AI",rxN(c.visits),lg&&lg.growth!==null&&lg.growth!==undefined?"Last full week: "+rxG(lg)+" vs. before launch":"Since launch",false,lg&&lg.growth>0),
+    (function(){var ft=rxFromTo(c);return tile("Visits from AI",rxN(c.visits),ft?rxN(ft.from)+" → "+rxN(ft.to)+" a week ("+rxG(ft)+"), "+(ft.before?"before launch":"first week")+" vs. last week":"Since launch",false,ft&&ft.growth>0)})(),
     tile("Bookings and leads from AI",c.leadsTracked?rxN(c.leads):"Not tracked yet",c.leadsTracked?"Booked, called, emailed or sent a form after a visit from an AI tool":"Starts once booking clicks are tracked on the site",!c.leadsTracked),
     tile("Revenue from AI",rv.reported?"$"+rxN(rv.value):"Not reported yet",rv.reported?(rv.deals===1?"1 deal reported":rxN(rv.deals)+" deals reported"):"Tell Ben which leads became customers and it shows here",!rv.reported)
   ]));
@@ -551,10 +579,16 @@ function loadResults(force){
     drawResults();
   },function(){RX.loading=false;RX.at=Date.now();RX.err=!RX.data;drawResults()});
 }
+function rxFromTo(c){var w=(c&&c.weeks)||[],b=null,l=null;w.forEach(function(r){if(r.baseline)b=r;else if(!r.partial&&r.growth!==null&&r.growth!==undefined)l=r});return b&&l?{from:b.total||0,to:l.total||0,growth:l.growth,plus:l.plus,before:!!b.before}:null}
+function rxFtRow(ft,label){var g=rxG(ft);return el("div",{"class":"dk-ft"},[label?el("span",{"class":"nm",text:label}):null,el("b",{text:rxN(ft.from)+"/wk"}),el("span",{"class":"ar",text:"→"}),el("b",{"class":"to",text:rxN(ft.to)+"/wk"}),el("em",{"class":ft.growth<0?"dn":"",text:g}),label?null:el("small",{text:(ft.before?"before launch":"first week")+" → last week"})])}
+function rxSpark(c){var box=el("div",{"class":"dk-spark","aria-hidden":"true"}),w=((c&&c.weeks)||[]).slice(-8),max=Math.max.apply(null,w.map(function(r){return r.total||0}).concat([1])),top=Math.max.apply(null,w.filter(function(r){return!r.partial}).map(function(r){return r.total||0}).concat([0]));
+  w.forEach(function(r){var i=el("i",{"class":(r.before?"pre":(r.total===top&&!r.partial?"pk":""))+(r.partial?" so":"")});i.style.height=Math.max(6,Math.round((r.total||0)/max*100))+"%";box.appendChild(i)});return box}
+function homeRes(c){$("rxBig").textContent=rxN(c.visits);var sb=$("rxSparkBox");sb.textContent="";sb.appendChild(rxSpark(c));var gr=$("rxGrow");gr.textContent="";var ft=rxFromTo(c);if(ft)gr.appendChild(rxFtRow(ft));
+  $("peekres").textContent=c.leadsTracked?rxN(c.leads)+(c.leads===1?" booking or lead from AI":" bookings or leads from AI"):"Since "+rxD(c.milestone_date)}
 function drawResults(){
   var box=$("results"),peek=$("peekres");box.textContent="";
   if(RX.data){
-    peek.textContent=rxPeek(RX.data);
+    homeRes(RX.data);
     rxBlock(RX.data,"sec","What AI has brought you").forEach(function(n){box.appendChild(n)});
     var go=el("button",{"class":"cta",type:"button",text:"Open your plan to get more →"});go.addEventListener("click",function(){setView("plan")});
     box.appendChild(el("section",{"class":"sec"},[el("h2",{"class":"rx-h2",text:"Want more of these?"}),el("p",{"class":"rx-sub",text:"Your plan shows what we are doing next and the few things we need from you."}),el("div",{"class":"acts"},[go])]));
@@ -572,7 +606,7 @@ function drawResults(){
 function applyView(){
   var h=(location.hash||"").replace("#",""),v=h==="results"||h==="plan"?h:"home";VIEW=v;
   $("homeview").classList.toggle("hidden",v!=="home");$("resultsview").classList.toggle("hidden",v!=="results");$("planview").classList.toggle("hidden",v!=="plan");
-  $("views").classList.toggle("hidden",v==="home");$("tabs").classList.toggle("hidden",v!=="plan");
+  $("views").classList.toggle("hidden",v==="home");document.querySelector("header.top").classList.toggle("hidden",v==="home");document.body.classList.toggle("dkb",v==="home");$("tabs").classList.toggle("hidden",v!=="plan");
   [].forEach.call(document.querySelectorAll(".vbtn"),function(b){var on=b.dataset.view===v;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false")});
   if(v==="results")loadResults(false);
   window.scrollTo(0,0);
@@ -587,7 +621,7 @@ function boot(data){
   if(!data.content){$("lockmsg").textContent="This portal is not set up yet. Tell Ben.";return}
   S.content=data.content;S.answers=data.answers||{};S.meta=data.meta||{};S.pending={};
   $("who").value=lget(WKEY)||"";$("lock").classList.add("hidden");$("app").classList.remove("hidden");render();stamp();
-  $("hello").textContent="Welcome, "+(S.content.business||"");applyView();loadResults(false);
+  $("hello").textContent="Welcome back, "+(S.content.business||"")+".";$("dkpath").textContent="/ "+SLUG;applyView();loadResults(false);
 }
 $("who").addEventListener("input",function(){lset(WKEY,$("who").value)});
 
