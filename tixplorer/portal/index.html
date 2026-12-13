@@ -236,7 +236,7 @@ nav.views{max-width:920px;margin:0 auto;padding:0 18px 10px;display:flex;gap:8px
 <div id="app" class="hidden">
   <header class="top">
     <div class="bar"><button class="mark markbtn" id="homebtn" type="button" aria-label="Back to the start"><span class="dot"></span>PickMe AI</button><span class="biz" id="biz"></span><span class="grow"></span><span class="pill" id="save"><i></i><span>All changes saved</span></span></div>
-    <nav class="views hidden" id="views" aria-label="Views"><button class="vbtn" type="button" data-view="results">Your results from AI</button><button class="vbtn" type="button" data-view="plan">Your plan to get recommended by AI</button></nav>
+    <nav class="views hidden" id="views" aria-label="Views"><button class="vbtn" type="button" data-view="results">Results</button><button class="vbtn" type="button" data-view="plan">To-do list</button></nav>
     <nav class="tabs" id="tabs" aria-label="Sections"></nav>
   </header>
   <div class="home dk" id="homeview"><div class="dk-in">
@@ -537,32 +537,29 @@ function rxPeek(c){
   if(!c||!c.milestone_date)return "Not measured yet";
   return rxN(c.visits)+(c.visits===1?" visit":" visits")+" from AI since "+rxD(c.milestone_date)+(c.leadsTracked?" · "+rxN(c.leads)+(c.leads===1?" booking or lead":" bookings or leads"):"");
 }
+function rxWhen(s){var m=String(s||"").match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);if(!m)return String(s||"");var h=Number(m[4]),ap=h<12?"AM":"PM";h=h%12||12;return MON[Number(m[2])-1]+" "+Number(m[3])+", "+h+":"+m[5]+" "+ap}
 function rxBlock(c,cardCls,title){
-  var out=[],B=function(t){return el("b",{text:t})},T=function(t){return document.createTextNode(t)};
-  if(!c.milestone_date){out.push(el("section",{"class":cardCls},[el("h2",{text:title||c.name}),el("p",{"class":"rx-sub",text:"Results start counting from the launch date, which Ben sets."})]));return out}
-  var line=el("p",{"class":"rx-line"},[T("Since "+rxD(c.milestone_date)+", AI tools sent you "),B(rxN(c.visits)+(c.visits===1?" visit":" visits"))]);
-  if(c.leadsTracked){line.appendChild(T(" and "));line.appendChild(B(rxN(c.leads)+(c.leads===1?" booking or lead":" bookings or leads")))}
-  if(c.revenue&&c.revenue.reported&&c.revenue.value>0){line.appendChild(T(", worth "));line.appendChild(B("$"+rxN(c.revenue.value)));line.appendChild(T(" in new business"))}
-  line.appendChild(T("."));
-  out.push(el("section",{"class":cardCls},[el("h2",{"class":"rx-h",text:title||c.name}),el("p",{"class":"rx-sub",text:"Since "+rxD(c.milestone_date)+" ("+String(c.milestone||"launch").toLowerCase()+")"+(c.refreshed?" · numbers updated "+c.refreshed+" ET":"")}),line]));
+  var out=[];
+  if(!c.milestone_date){out.push(el("section",{"class":cardCls},[el("h2",{"class":"rx-h",text:title||c.name}),el("p",{"class":"rx-sub",text:"Starts counting at launch."})]));return out}
+  out.push(el("section",{"class":cardCls},[el("h2",{"class":"rx-h",text:title||c.name}),el("p",{"class":"rx-sub",text:"Since "+rxD(c.milestone_date)+(c.refreshed?" · updated "+rxWhen(c.refreshed):"")})]));
   function tile(lab,val,note,none,up){return el("div",{"class":"rx-tile"},[el("div",{"class":"rx-lab",text:lab}),el("div",{"class":"rx-val"+(none?" none":""),text:val}),el("div",{"class":"rx-note"+(up?" up":""),text:note})])}
-  var rv=c.revenue||{},lg=c.lastGrowth;
+  var rv=c.revenue||{},ft=(typeof rxFromTo==="function")?rxFromTo(c):null;
   out.push(el("div",{"class":"rx-tiles"},[
-    (function(){var ft=rxFromTo(c);return tile("Visits from AI",rxN(c.visits),ft?rxN(ft.from)+" → "+rxN(ft.to)+" a week ("+rxG(ft)+"), "+(ft.before?"before launch":"first week")+" vs. last week":"Since launch",false,ft&&ft.growth>0)})(),
-    tile("Bookings and leads from AI",c.leadsTracked?rxN(c.leads):"Not tracked yet",c.leadsTracked?"Booked, called, emailed or sent a form after a visit from an AI tool":"Starts once booking clicks are tracked on the site",!c.leadsTracked),
-    tile("Revenue from AI",rv.reported?"$"+rxN(rv.value):"Not reported yet",rv.reported?(rv.deals===1?"1 deal reported":rxN(rv.deals)+" deals reported"):"Tell Ben which leads became customers and it shows here",!rv.reported)
+    tile("AI visits",rxN(c.visits),ft?rxN(ft.from)+" → "+rxN(ft.to)+"/wk · "+rxG(ft):"",false,ft&&ft.growth>0),
+    tile("Bookings & leads",c.leadsTracked?rxN(c.leads):"—",c.leadsTracked?"From AI visits":"Not tracked yet",!c.leadsTracked),
+    tile("Revenue",rv.reported?"$"+rxN(rv.value):"—",rv.reported?rxN(rv.deals)+(rv.deals===1?" deal":" deals"):"Not reported yet",!rv.reported)
   ]));
   var weeks=(c.weeks||[]);
   if(weeks.length){
     var bars=el("div",{"class":"rx-bars"}),max=Math.max.apply(null,weeks.map(function(r){return r.total||0}).concat([1]));
     weeks.forEach(function(r){
       var bar=el("div",{"class":"rx-b"+(r.before?" gray":"")+(r.partial?" part":"")});bar.style.width=Math.max(1,Math.round((r.total||0)/max*100))+"%";
-      var g=r.baseline?"baseline":(r.growth!==null&&r.growth!==undefined)?rxG(r):"so far";
-      bars.appendChild(el("div",{text:(r.baseline&&r.before?"Before launch":rxWk(r))+(r.partial?" (so far)":"")}));bars.appendChild(el("div",null,[bar]));
+      var g=r.baseline?"start":(r.growth!==null&&r.growth!==undefined)?rxG(r):"so far";
+      bars.appendChild(el("div",{text:(r.baseline&&r.before?"Before launch":rxWk(r))}));bars.appendChild(el("div",null,[bar]));
       bars.appendChild(el("div",{"class":"rx-v",text:rxN(r.total||0)}));bars.appendChild(el("div",{"class":"rx-g"+(!r.baseline&&r.growth>0?" up":""),text:g}));
     });
-    out.push(el("section",{"class":cardCls},[el("h2",{"class":"rx-h2",text:"Visits from AI each week"}),el("p",{"class":"rx-sub",text:"The percentage compares each week with the week before launch."}),bars,
-      el("p",{"class":"rx-foot",text:"Includes visits from AI apps that don't pass along their name, which is a best estimate. Source: Google Analytics."})]));
+    out.push(el("section",{"class":cardCls},[el("h2",{"class":"rx-h2",text:"AI visits per week"}),bars,
+      el("p",{"class":"rx-foot",text:"% vs. before launch. Includes estimated visits from AI apps. Source: Google Analytics."})]));
   }
   return out;
 }
@@ -599,17 +596,17 @@ function drawResults(){
   var box=$("results"),peek=$("peekres");box.textContent="";
   if(RX.data){
     homeRes(RX.data);
-    rxBlock(RX.data,"sec","What AI has brought you").forEach(function(n){box.appendChild(n)});
-    var go=el("button",{"class":"cta",type:"button",text:"Open your plan to get more →"});go.addEventListener("click",function(){setView("plan")});
-    box.appendChild(el("section",{"class":"sec"},[el("h2",{"class":"rx-h2",text:"Want more of these?"}),el("p",{"class":"rx-sub",text:"Your plan shows what we are doing next and the few things we need from you."}),el("div",{"class":"acts"},[go])]));
+    rxBlock(RX.data,"sec","Results from AI").forEach(function(n){box.appendChild(n)});
+    var go=el("button",{"class":"cta",type:"button",text:"Open your to-do list →"});go.addEventListener("click",function(){setView("plan")});
+    box.appendChild(el("section",{"class":"sec"},[el("h2",{"class":"rx-h2",text:"Want more?"}),el("p",{"class":"rx-sub",text:"See what we are doing next."}),el("div",{"class":"acts"},[go])]));
     return;
   }
   var msg,cls="rx-msg";
   homeEmpty(RX.missing?"missing":RX.err?"err":"load");if(RX.err)setTimeout(function(){if(RX.err&&!RX.loading)loadResults(true)},30000);
-  if(RX.missing){msg="We are not measuring visits to your website yet. Your numbers show up here once Google Analytics is connected to your site, which Ben sets up for you at no cost. Until then, your plan shows everything we are doing."}
-  else if(RX.err){msg="Your numbers could not load right now. Try again in a minute.";cls+=" err"}
-  else{msg="Loading your numbers…"}
-  var kids=[el("h2",{"class":"rx-h",text:"What AI has brought you"}),el("p",{"class":cls,text:msg})];
+  if(RX.missing){msg="Not measured yet. Starts once Google Analytics is on your site. Ben sets it up for you."}
+  else if(RX.err){msg="Couldn't load. Trying again shortly.";cls+=" err"}
+  else{msg="Loading…"}
+  var kids=[el("h2",{"class":"rx-h",text:"Results from AI"}),el("p",{"class":cls,text:msg})];
   if(RX.missing){var g=el("button",{"class":"cta",type:"button",text:"Open your plan →"});g.addEventListener("click",function(){setView("plan")});kids.push(el("div",{"class":"acts"},[g]))}
   if(RX.err){var t=el("button",{"class":"btn",type:"button",text:"Try again"});t.addEventListener("click",function(){loadResults(true)});kids.push(el("div",{"class":"acts"},[t]))}
   box.appendChild(el("section",{"class":"sec"},kids));

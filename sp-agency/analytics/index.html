@@ -157,31 +157,28 @@ function lineChart(title,pts,color,launchKey,keys){
 function view(c){
   var out=[];
   if(!c.milestone_date){out.push(el("div",{"class":"card"},[el("h2",{text:c.name}),el("p",{"class":"sub",text:"No launch date is set for this client yet."})]));return out}
-  var line=el("p",{"class":"line"},["Since "+d(c.milestone_date)+", AI tools sent you ",b(n(c.visits)+(c.visits===1?" visit":" visits"))]);
-  if(c.leadsTracked){line.appendChild(document.createTextNode(" and "));line.appendChild(b(n(c.leads)+(c.leads===1?" booking or lead":" bookings or leads")))}
-  if(c.revenue&&c.revenue.reported&&c.revenue.value>0){line.appendChild(document.createTextNode(", worth "));line.appendChild(b("$"+n(c.revenue.value)));line.appendChild(document.createTextNode(" in new business"))}
-  line.appendChild(document.createTextNode("."));
-  out.push(el("section",{"class":"card hero"},[el("h1",{text:c.name+": results from AI tools"}),el("p",{"class":"sub",text:"Since "+d(c.milestone_date)+" ("+c.milestone.toLowerCase()+")"+(c.refreshed?" · numbers updated "+c.refreshed+" ET":"")}),line]));
+  var upd=(function(x){var m=String(x||"").match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);if(!m)return x;var h=Number(m[4]);return MON[Number(m[2])-1]+" "+Number(m[3])+", "+(h%12||12)+":"+m[5]+" "+(h<12?"AM":"PM")})(c.refreshed);
+  out.push(el("section",{"class":"card hero"},[el("h1",{text:c.name}),el("p",{"class":"sub",text:"Results from AI since "+d(c.milestone_date)+(c.refreshed?" · updated "+upd:"")})]));
 
   function tile(lab,val,note,none,up){return el("div",{"class":"tile"},[el("div",{"class":"lab",text:lab}),el("div",{"class":"val"+(none?" none":""),text:val}),el("div",{"class":"note"+(up?" up":""),text:note})])}
-  var rv=c.revenue||{},lg=c.lastGrowth;
+  var rv=c.revenue||{},ft=(function(){var b=null,l=null;(c.weeks||[]).forEach(function(r){if(r.baseline)b=r;else if(!r.partial&&r.growth!==null&&r.growth!==undefined)l=r});return b&&l?{from:b.total||0,to:l.total||0,growth:l.growth,plus:l.plus}:null})();
   out.push(el("section",{"class":"tiles"},[
-    tile("Bookings and leads from AI",c.leadsTracked?n(c.leads):"Not tracked yet","Online bookings and forms sent in after a visit from a named AI tool",!c.leadsTracked),
-    tile("Revenue from AI",rv.reported?"$"+n(rv.value):"Not reported yet",rv.reported?(rv.deals===1?"1 deal you reported":n(rv.deals)+" deals you reported"):"Tell Ben which leads became customers and it shows here",!rv.reported),
-    tile("Visits from AI",n(c.visits),lg&&lg.growth!==null?"Last full week: "+growth(lg)+" vs. before launch":"Since launch",false,lg&&lg.growth>0)
+    tile("AI visits",n(c.visits),ft?n(ft.from)+" → "+n(ft.to)+"/wk · "+growth(ft):"",false,ft&&ft.growth>0),
+    tile("Bookings & leads",c.leadsTracked?n(c.leads):"—",c.leadsTracked?"From AI visits":"Not tracked yet",!c.leadsTracked),
+    tile("Revenue",rv.reported?"$"+n(rv.value):"—",rv.reported?n(rv.deals)+(rv.deals===1?" deal":" deals"):"Not reported yet",!rv.reported)
   ]));
 
   var bars=el("div",{"class":"bars"}),max=Math.max.apply(null,c.weeks.map(function(r){return r.total||0}).concat([1]));
   c.weeks.forEach(function(r){
     var bar=el("div",{"class":"b"+(r.before?" gray":"")+(r.partial?" part":"")});bar.style.width=Math.max(1,Math.round((r.total||0)/max*100))+"%";
-    var g=r.baseline?"baseline":r.growth!==null?growth(r):"so far";
+    var g=r.baseline?"start":r.growth!==null?growth(r):"so far";
     bars.appendChild(el("div",{text:(r.baseline&&r.before?"Before launch":wk(r))+(r.partial?" (so far)":"")}));bars.appendChild(el("div",null,[bar]));
     bars.appendChild(el("div",{"class":"v",text:n(r.total||0)}));bars.appendChild(el("div",{"class":"g"+(!r.baseline&&r.growth>0?" up":""),text:g}));
   });
-  out.push(el("section",{"class":"card"},[el("h2",{text:"Visits from AI per week, and growth since launch"}),el("p",{"class":"sub",text:"Each bar is one week. The percentage compares it with the baseline week."}),bars]));
+  out.push(el("section",{"class":"card"},[el("h2",{text:"AI visits per week"}),el("p",{"class":"sub",text:"% vs. before launch."}),bars]));
 
   function fb(v,t){return el("div",null,[el("b",{text:v}),el("span",{text:t})])}
-  out.push(el("section",{"class":"card"},[el("h2",{text:"From AI answer to paying customer"}),el("p",{"class":"sub",text:"Since launch."}),el("div",{"class":"funnel"},[fb(n(c.visits),"Visits from AI"),fb(c.leadsTracked?n(c.leads):"—","Bookings and leads"),fb(rv.reported?n(rv.deals):"—","Customers"),fb(rv.reported?"$"+n(rv.value):"—","Revenue")])]));
+  out.push(el("section",{"class":"card"},[el("h2",{text:"AI visit to customer"}),el("div",{"class":"funnel"},[fb(n(c.visits),"AI visits"),fb(c.leadsTracked?n(c.leads):"—","Bookings & leads"),fb(rv.reported?n(rv.deals):"—","Customers"),fb(rv.reported?"$"+n(rv.value):"—","Revenue")])]));
 
   var full=c.traffic.filter(function(t){return!t.partial});
   if(full.length>=2){
@@ -190,11 +187,11 @@ function view(c){
     var first=full.filter(function(t){return!t.before})[0],launch=first&&full.some(function(t){return t.before})?first.a:null;
     var avg=function(a){return a.length?Math.round(a.reduce(function(x,t){return x+t.value},0)/a.length):null};
     var bf=avg(full.filter(function(t){return t.before})),af=avg(full.filter(function(t){return!t.before}));
-    var note="Every visit to your site, from any source.";
-    if(bf!==null&&af!==null){var pct=bf>0?Math.round((af-bf)/bf*100):null;note="Every visit, from any source. Average week before launch: "+n(bf)+". Average full week since: "+n(af)+(pct!==null?" ("+(pct>0?"+":"")+pct+"%).":".")}
+    var note="All sources.";
+    if(bf!==null&&af!==null){var pct=bf>0?Math.round((af-bf)/bf*100):null;note="Average week: "+n(bf)+" before launch → "+n(af)+" since"+(pct!==null?" ("+(pct>0?"+":"")+pct+"%).":".")}
     c.traffic.forEach(function(t){if(t.bot>0)note+=" Left out: "+n(t.bot)+" bot visits in a single hour on "+d(t.botDay)+"."});
-    out.push(el("section",{"class":"card"},[el("h2",{text:"Growth over time"}),el("p",{"class":"sub",text:note}),lineChart("Visits from AI",aiPts,"#4F46E5",launch,keys),lineChart("All visits to your site",allPts,"#0F766E",launch,keys),
-      el("p",{"class":"foot",text:"Visits from AI include visits from AI tools that don't pass along their name, which is a best estimate. Source: Google Analytics."})]));
+    out.push(el("section",{"class":"card"},[el("h2",{text:"Growth over time"}),el("p",{"class":"sub",text:note}),lineChart("AI visits",aiPts,"#4F46E5",launch,keys),lineChart("All visits",allPts,"#0F766E",launch,keys),
+      el("p",{"class":"foot",text:"Includes estimated visits from AI apps. Source: Google Analytics."})]));
   }
 
   var x=c.exact||{};

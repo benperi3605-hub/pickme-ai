@@ -145,7 +145,7 @@ nav.views{max-width:1080px}.home{max-width:1080px}
     <button class="btn" id="refresh" type="button">Refresh</button>
     <button class="btn" id="signout" type="button">Sign out</button>
   </div>
-  <nav class="views hidden" id="views" aria-label="Views"><button class="vbtn" type="button" data-view="results">Results from AI, every client</button><button class="vbtn" type="button" data-view="plan">Client plans and to-dos</button></nav>
+  <nav class="views hidden" id="views" aria-label="Views"><button class="vbtn" type="button" data-view="results">Results</button><button class="vbtn" type="button" data-view="plan">To-do lists</button></nav>
   </header>
   <div class="home dk" id="homeview"><div class="dk-in">
     <div class="dk-top"><span class="dk-dot" aria-hidden="true"></span><b>PickMe AI</b><span class="dk-path">/ admin</span><span class="grow"></span><span class="dk-live"><i></i>LIVE</span><button class="dk-out" type="button" id="dkout">Sign out</button></div>
@@ -156,7 +156,7 @@ nav.views{max-width:1080px}.home{max-width:1080px}
       <button class="dk-card warm" type="button" data-view="plan"><span class="dk-lab">02 / CLIENT TO-DO LISTS</span><span class="dk-big"><span id="tdBig">—</span><small>owner to-dos open</small></span><span class="dk-prog"><div><i id="tdBar"></i></div><span id="tdDone"></span></span><span class="dk-foot"><span id="peekplan">Loading…</span><span class="grow"></span><span class="dk-go">Open →</span></span></button>
     </div>
   </div></div>
-  <main id="resultsview" class="hidden"><h1 class="page">Results from AI</h1><p class="lead">High-level numbers for every client we measure. Updates from Google Analytics each morning.</p><div id="results"></div></main>
+  <main id="resultsview" class="hidden"><h1 class="page">Results from AI</h1><p class="lead">Updated each morning.</p><div id="results"></div></main>
   <main id="planview" class="hidden">
     <h1 class="page">Client portals</h1>
     <p class="lead">Every client's live portal. Statuses update from your email and the scheduled tasks.</p>
@@ -222,32 +222,29 @@ function rxPeek(c){
   if(!c||!c.milestone_date)return "Not measured yet";
   return rxN(c.visits)+(c.visits===1?" visit":" visits")+" from AI since "+rxD(c.milestone_date)+(c.leadsTracked?" · "+rxN(c.leads)+(c.leads===1?" booking or lead":" bookings or leads"):"");
 }
+function rxWhen(s){var m=String(s||"").match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);if(!m)return String(s||"");var h=Number(m[4]),ap=h<12?"AM":"PM";h=h%12||12;return MON[Number(m[2])-1]+" "+Number(m[3])+", "+h+":"+m[5]+" "+ap}
 function rxBlock(c,cardCls,title){
-  var out=[],B=function(t){return el("b",{text:t})},T=function(t){return document.createTextNode(t)};
-  if(!c.milestone_date){out.push(el("section",{"class":cardCls},[el("h2",{text:title||c.name}),el("p",{"class":"rx-sub",text:"Results start counting from the launch date, which Ben sets."})]));return out}
-  var line=el("p",{"class":"rx-line"},[T("Since "+rxD(c.milestone_date)+", AI tools sent you "),B(rxN(c.visits)+(c.visits===1?" visit":" visits"))]);
-  if(c.leadsTracked){line.appendChild(T(" and "));line.appendChild(B(rxN(c.leads)+(c.leads===1?" booking or lead":" bookings or leads")))}
-  if(c.revenue&&c.revenue.reported&&c.revenue.value>0){line.appendChild(T(", worth "));line.appendChild(B("$"+rxN(c.revenue.value)));line.appendChild(T(" in new business"))}
-  line.appendChild(T("."));
-  out.push(el("section",{"class":cardCls},[el("h2",{"class":"rx-h",text:title||c.name}),el("p",{"class":"rx-sub",text:"Since "+rxD(c.milestone_date)+" ("+String(c.milestone||"launch").toLowerCase()+")"+(c.refreshed?" · numbers updated "+c.refreshed+" ET":"")}),line]));
+  var out=[];
+  if(!c.milestone_date){out.push(el("section",{"class":cardCls},[el("h2",{"class":"rx-h",text:title||c.name}),el("p",{"class":"rx-sub",text:"Starts counting at launch."})]));return out}
+  out.push(el("section",{"class":cardCls},[el("h2",{"class":"rx-h",text:title||c.name}),el("p",{"class":"rx-sub",text:"Since "+rxD(c.milestone_date)+(c.refreshed?" · updated "+rxWhen(c.refreshed):"")})]));
   function tile(lab,val,note,none,up){return el("div",{"class":"rx-tile"},[el("div",{"class":"rx-lab",text:lab}),el("div",{"class":"rx-val"+(none?" none":""),text:val}),el("div",{"class":"rx-note"+(up?" up":""),text:note})])}
-  var rv=c.revenue||{},lg=c.lastGrowth;
+  var rv=c.revenue||{},ft=(typeof rxFromTo==="function")?rxFromTo(c):null;
   out.push(el("div",{"class":"rx-tiles"},[
-    (function(){var ft=rxFromTo(c);return tile("Visits from AI",rxN(c.visits),ft?rxN(ft.from)+" → "+rxN(ft.to)+" a week ("+rxG(ft)+"), "+(ft.before?"before launch":"first week")+" vs. last week":"Since launch",false,ft&&ft.growth>0)})(),
-    tile("Bookings and leads from AI",c.leadsTracked?rxN(c.leads):"Not tracked yet",c.leadsTracked?"Booked, called, emailed or sent a form after a visit from an AI tool":"Starts once booking clicks are tracked on the site",!c.leadsTracked),
-    tile("Revenue from AI",rv.reported?"$"+rxN(rv.value):"Not reported yet",rv.reported?(rv.deals===1?"1 deal reported":rxN(rv.deals)+" deals reported"):"Tell Ben which leads became customers and it shows here",!rv.reported)
+    tile("AI visits",rxN(c.visits),ft?rxN(ft.from)+" → "+rxN(ft.to)+"/wk · "+rxG(ft):"",false,ft&&ft.growth>0),
+    tile("Bookings & leads",c.leadsTracked?rxN(c.leads):"—",c.leadsTracked?"From AI visits":"Not tracked yet",!c.leadsTracked),
+    tile("Revenue",rv.reported?"$"+rxN(rv.value):"—",rv.reported?rxN(rv.deals)+(rv.deals===1?" deal":" deals"):"Not reported yet",!rv.reported)
   ]));
   var weeks=(c.weeks||[]);
   if(weeks.length){
     var bars=el("div",{"class":"rx-bars"}),max=Math.max.apply(null,weeks.map(function(r){return r.total||0}).concat([1]));
     weeks.forEach(function(r){
       var bar=el("div",{"class":"rx-b"+(r.before?" gray":"")+(r.partial?" part":"")});bar.style.width=Math.max(1,Math.round((r.total||0)/max*100))+"%";
-      var g=r.baseline?"baseline":(r.growth!==null&&r.growth!==undefined)?rxG(r):"so far";
-      bars.appendChild(el("div",{text:(r.baseline&&r.before?"Before launch":rxWk(r))+(r.partial?" (so far)":"")}));bars.appendChild(el("div",null,[bar]));
+      var g=r.baseline?"start":(r.growth!==null&&r.growth!==undefined)?rxG(r):"so far";
+      bars.appendChild(el("div",{text:(r.baseline&&r.before?"Before launch":rxWk(r))}));bars.appendChild(el("div",null,[bar]));
       bars.appendChild(el("div",{"class":"rx-v",text:rxN(r.total||0)}));bars.appendChild(el("div",{"class":"rx-g"+(!r.baseline&&r.growth>0?" up":""),text:g}));
     });
-    out.push(el("section",{"class":cardCls},[el("h2",{"class":"rx-h2",text:"Visits from AI each week"}),el("p",{"class":"rx-sub",text:"The percentage compares each week with the week before launch."}),bars,
-      el("p",{"class":"rx-foot",text:"Includes visits from AI apps that don't pass along their name, which is a best estimate. Source: Google Analytics."})]));
+    out.push(el("section",{"class":cardCls},[el("h2",{"class":"rx-h2",text:"AI visits per week"}),bars,
+      el("p",{"class":"rx-foot",text:"% vs. before launch. Includes estimated visits from AI apps. Source: Google Analytics."})]));
   }
   return out;
 }
@@ -280,7 +277,7 @@ function drawResults(){
   peek.textContent=RX.list.length+" clients measured · "+rxN(l)+(l===1?" booking or lead":" bookings or leads");var bg=$("rxBig");bg.className="";bg.nextElementSibling.textContent="visits from AI";bg.textContent=rxN(v);if(RX.cachedAt&&(RX.err||RX.loading))peek.textContent+=" · as of "+rxAsOf(RX.cachedAt);
   var rows=$("rxRows");rows.textContent="";RX.list.forEach(function(c){var ft=rxFromTo(c);rows.appendChild(ft?rxFtRow(ft,c.name):el("div",{"class":"dk-ft"},[el("span",{"class":"nm",text:c.name}),el("b",{text:rxN(c.visits)+" visits, no full week yet"})]))});
   RX.list.forEach(function(c){var wrap=el("div",{"class":"rx-client"});rxBlock(c,"rx-card",c.name).forEach(function(n){wrap.appendChild(n)});
-    var more=el("a",{"class":"rx-more",href:c.slug?"/"+c.slug+"/analytics/":"/portals/analytics/",target:"_blank",rel:"noopener",text:"Full details (which AI tool sent each visitor) →"});wrap.appendChild(more);box.appendChild(wrap)});
+    var more=el("a",{"class":"rx-more",href:c.slug?"/"+c.slug+"/analytics/":"/portals/analytics/",target:"_blank",rel:"noopener",text:"Details →"});wrap.appendChild(more);box.appendChild(wrap)});
   var measured={};RX.list.forEach(function(c){if(c.slug)measured[c.slug]=1});
   var rest=S.clients.filter(function(c){return !measured[c.slug]}).map(function(c){return c.name});
   if(rest.length)box.appendChild(el("div",{"class":"rx-card"},[el("h2",{"class":"rx-h2",text:"Not measured yet"}),el("p",{"class":"rx-sub",text:rest.join(", ")+". These clients see a \"not measured yet\" note in their portal until Google Analytics is connected to their site and they are added to the results sheet."})]));
