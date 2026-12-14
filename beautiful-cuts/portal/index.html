@@ -217,6 +217,16 @@ nav.views{max-width:920px;margin:0 auto;padding:0 18px 10px;display:flex;gap:8px
 .dk-prog{display:flex;flex-direction:column;gap:8px}.dk-prog div{height:6px;background:#EDEFF3;border-radius:999px;overflow:hidden}.dk-prog i{display:block;height:100%;width:0;background:var(--warn);transition:width .5s}.dk-prog span{font-size:12px;color:var(--soft)}
 .dk-foot{display:flex;align-items:center;gap:10px;margin-top:auto;font-size:15px;color:var(--soft)}.dk-go{color:var(--accent);font-weight:700;white-space:nowrap}.warm .dk-go{color:var(--warn)}
 @media(max-width:720px){.dk-grid{grid-template-columns:1fr}.home.dk h1{font-size:32px}.dk-kick{margin-top:36px}.dk-big span{font-size:60px}.dk-card{min-height:0}.dk-rows .nm{min-width:0;flex-basis:100%}}
+.td-card{margin-top:12px;border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.td-card.wait{background:#FAFAFB}
+.td-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.td-meta span{font-size:12px;font-weight:700;letter-spacing:.02em;padding:3px 8px;border-radius:999px;background:#EEF0F4;color:var(--soft)}
+.td-meta span.ben{background:#FFF4E0;color:#8A5A00}
+.td-steps{margin:12px 0 0;padding:0;list-style:none;counter-reset:s}.td-steps li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:8px;margin:8px 0;align-items:start}
+.td-steps li:before{content:counter(s);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:700;margin-top:1px}
+.td-steps .tx{font-size:15px;line-height:1.45;overflow-wrap:anywhere}.td-steps .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.td-steps code{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;background:#F3F4F6;border-radius:6px;padding:2px 6px}
+.td-next{margin-top:10px;font-size:14px;color:var(--soft)}
+.td-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
@@ -357,6 +367,7 @@ function required(sec){
   if(sec.type==="info"&&sec.check)k.push(id+"."+sec.check.id);
   if(sec.type==="approvals")sec.items.forEach(function(a){k.push(id+"."+a.id+".approved")});
   if(sec.type==="tracker")sec.items.forEach(function(a){if(a.status==="Waiting for approval")k.push(id+"."+a.id+".approved")});
+  if(sec.type==="todo")sec.items.forEach(function(i){if(i.status!=="done"&&i.status!=="waiting")k.push(id+"."+i.id+".done")});
   if(sec.type==="feed"){(sec.fields||[]).slice(0,1).forEach(function(f){k.push(id+"."+f.id)});(sec.weeks||[]).forEach(function(w){w.posts.forEach(function(p){k.push(id+"."+w.id+"."+p.id+".posted")})})}
   return k;
 }
@@ -497,6 +508,22 @@ var R={
       donew.appendChild(el("h3",{"class":"band",text:"Posted ("+posted.length+")"}));donew.appendChild(ul)}}
   draw();binders.push(function(){draw()});
  }
+};
+R.todo=function(sec,box){
+  var open=sec.items.filter(function(i){return i.status!=="done"}),fin=sec.items.filter(function(i){return i.status==="done"});
+  function card(i){var k=sec.id+"."+i.id+".done",ben=i.status==="waiting";
+    var meta=el("div",{"class":"td-meta"},[el("span",{text:i.who==="Ben"?"Ben does it":"You do it"}),i.time?el("span",{text:i.time}):null,ben?el("span",{"class":"ben",text:i.waiting||"Ben's turn"}):null]);
+    var ol=el("ol",{"class":"td-steps"});(i.steps||[]).forEach(function(s){var acts=el("div",{"class":"acts"});
+      if(s.link)acts.appendChild(el("a",{"class":"btn ghost",href:s.link,target:"_blank",rel:"noopener",text:s.linkText||"Open"}));
+      if(s.copy)acts.appendChild(copyBtn(function(){return s.copy}));
+      var tx=el("div",{"class":"tx",text:s.t});if(s.copy)tx.appendChild(el("div",null,[el("code",{text:s.copy})]));
+      ol.appendChild(el("li",null,[el("div",null,[tx,(s.link||s.copy)?acts:null])]))});
+    var foot=el("div",{"class":"td-foot"});if(!ben&&i.status!=="done")foot.appendChild(toggle(k,"Done","btn dark"));
+    var c=el("div",{"class":"td-card"+(ben?" wait":"")},[el("h4",{text:i.t}),el("p",{"class":"sub",text:i.why}),meta,ol,i.next?el("p",{"class":"td-next",text:"Then: "+i.next}):null,foot]);
+    if(!ben&&i.status!=="done"){c.appendChild(el("div",{"class":"note"},[text(sec.id+"."+i.id+".note","Stuck? Tell Ben here (optional)")]));c.appendChild(byline([k,sec.id+"."+i.id+".note"]))}
+    return c}
+  open.forEach(function(i){box.appendChild(card(i))});
+  if(fin.length){var d=el("details",{"class":"wk"},[el("summary",{text:"Done ("+fin.length+")"})]);fin.forEach(function(i){d.appendChild(el("p",{"class":"sub",text:"✓ "+i.t+(i.doneNote?" — "+i.doneNote:"")}))});box.appendChild(d)}
 };
 R.approvals=R.tracker;
 function render(){
