@@ -310,7 +310,7 @@ function homeCards(){
       plan.appendChild(el("div",{"class":"dk-big"},[el("span",{text:String(left)}),el("small",{text:left===1?"owner to-do open":"owner to-dos open"})]));
       var bar=el("i");bar.style.width=(req?Math.round(done/req*100):0)+"%";
       plan.appendChild(el("div",{"class":"dk-prog"},[el("div",null,[bar]),el("span",{text:done+" / "+req+" DONE"})]));
-      plan.appendChild(el("div",{"class":"cc-line",text:(p.backlinks.total?p.backlinks.complete+" of "+p.backlinks.total+" backlinks complete":"No backlinks yet")+" · "+(p.reddit.posts?p.reddit.posted+" of "+p.reddit.posts+" Reddit posted":"no Reddit posts yet")}));
+      plan.appendChild(el("div",{"class":"cc-line",text:(p.backlinks.total?p.backlinks.complete+" of "+p.backlinks.total+" backlinks complete":"No backlinks yet")+" · "+(p.reddit.posts?p.reddit.posted+" of "+p.reddit.posts+" Reddit posted":"no Reddit posts yet")+(function(){var n=(p.backlinks.notInterested||0)+(p.reddit.notInterested||0);return n?" · "+n+" not interested":""})()}));
     }else plan.appendChild(el("div",{"class":"cc-line",text:"Your own site. No client portal."}));
     var kids=[el("div",{"class":"cc-head"},[el("h2",{text:it.name}),el("span",{"class":"dk-path",text:it.slug?"/"+it.slug:"/hq"})]),res,plan],acts=el("div",{"class":"acts"});
     var card=el("article",{"class":"cc"},kids);
