@@ -248,7 +248,7 @@ nav.views{max-width:920px;margin:0 auto;padding:0 18px 10px;display:flex;gap:8px
 <div id="app" class="hidden">
   <header class="top">
     <div class="bar"><button class="mark markbtn" id="homebtn" type="button" aria-label="Back to the start"><span class="dot"></span>PickMe AI</button><span class="biz" id="biz"></span><span class="grow"></span><span class="pill" id="save"><i></i><span>All changes saved</span></span></div>
-    <nav class="views hidden" id="views" aria-label="Views"><button class="vbtn" type="button" data-view="results">Results</button><button class="vbtn" type="button" data-view="plan">To-do list</button></nav>
+    <nav class="views hidden" id="views" aria-label="Views"><button class="vbtn" type="button" data-view="results">Results</button><button class="vbtn" type="button" data-view="plan">AI Upgrade Plan</button></nav>
     <nav class="tabs" id="tabs" aria-label="Sections"></nav>
   </header>
   <div class="home dk" id="homeview"><div class="dk-in">
@@ -257,7 +257,7 @@ nav.views{max-width:920px;margin:0 auto;padding:0 18px 10px;display:flex;gap:8px
     <h1 id="hello">Welcome back.</h1>
     <div class="dk-grid">
       <button class="dk-card" type="button" data-view="results"><span class="dk-lab">01 / RESULTS</span><span class="dk-big"><span id="rxBig">—</span><small>visits from AI</small></span><span id="rxSparkBox"></span><span id="rxGrow"></span><span class="dk-foot"><span id="peekres">Loading…</span><span class="grow"></span><span class="dk-go">Open →</span></span></button>
-      <button class="dk-card warm" type="button" data-view="plan"><span class="dk-lab">02 / TO-DO LIST</span><span class="dk-big"><span id="tdBig">—</span><small id="tdSmall">waiting on you</small></span><span class="dk-prog"><div><i id="tdBar"></i></div><span id="tdDone"></span></span><span class="dk-foot"><span>Backlinks · Reddit · Your asks</span><span class="grow"></span><span class="dk-go">Open →</span></span></button>
+      <button class="dk-card warm" type="button" data-view="plan"><span class="dk-lab">02 / AI UPGRADE PLAN</span><span class="dk-big"><span id="tdBig">—</span><small id="tdSmall">waiting on you</small></span><span class="dk-prog"><div><i id="tdBar"></i></div><span id="tdDone"></span></span><span class="dk-foot"><span>Backlinks · Reddit · Your asks</span><span class="grow"></span><span class="dk-go">Open →</span></span></button>
     </div>
   </div></div>
   <main id="resultsview" class="hidden"><div id="results"></div></main>
@@ -627,7 +627,7 @@ function drawResults(){
   if(RX.data){
     homeRes(RX.data);
     rxBlock(RX.data,"sec","Results from AI").forEach(function(n){box.appendChild(n)});
-    var go=el("button",{"class":"cta",type:"button",text:"Open your to-do list →"});go.addEventListener("click",function(){setView("plan")});
+    var go=el("button",{"class":"cta",type:"button",text:"Open your AI Upgrade Plan →"});go.addEventListener("click",function(){setView("plan")});
     box.appendChild(el("section",{"class":"sec"},[el("h2",{"class":"rx-h2",text:"Want more?"}),el("p",{"class":"rx-sub",text:"See what we are doing next."}),el("div",{"class":"acts"},[go])]));
     return;
   }
