@@ -122,7 +122,16 @@ nav.views{max-width:1080px}.home{max-width:1080px}
 .dk-prog{display:flex;flex-direction:column;gap:8px}.dk-prog div{height:6px;background:#EDEFF3;border-radius:999px;overflow:hidden}.dk-prog i{display:block;height:100%;width:0;background:var(--warn);transition:width .5s}.dk-prog span{font-size:12px;color:var(--soft)}
 .dk-foot{display:flex;align-items:center;gap:10px;margin-top:auto;font-size:15px;color:var(--soft)}.dk-go{color:var(--accent);font-weight:700;white-space:nowrap}.warm .dk-go{color:var(--warn)}
 @media(max-width:720px){.dk-grid{grid-template-columns:1fr}.home.dk h1{font-size:32px}.dk-kick{margin-top:36px}.dk-big span{font-size:60px}.dk-card{min-height:0}.dk-rows .nm{min-width:0;flex-basis:100%}}
-.dk-in{max-width:1180px}.card.tile{cursor:pointer;transition:border-color .15s,box-shadow .15s}.card.tile:hover{border-color:var(--accent);box-shadow:0 12px 30px -20px rgba(31,35,80,.45)}
+.dk-in{max-width:1180px}.cc-sum{margin:8px 0 0;color:var(--soft);font-size:15px}.cc-dot{color:var(--line)}
+.cc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:18px;margin-top:26px}
+.cc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.cc:hover{border-color:var(--accent);box-shadow:0 14px 34px -22px rgba(31,35,80,.45);transform:translateY(-2px)}
+.cc-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.cc-head h2{margin:0;font-size:21px;letter-spacing:-.01em}
+.cc-sec{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.cc .dk-big span{font-size:44px}.cc .dk-big span.word{font-size:26px}.cc .dk-spark{height:34px}.cc .dk-spark i{width:18px}
+.cc-line{font-size:14px;color:var(--soft)}.cc .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.cc a.btn{text-decoration:none;color:inherit}.cc-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.card.tile{cursor:pointer;transition:border-color .15s,box-shadow .15s}.card.tile:hover{border-color:var(--accent);box-shadow:0 12px 30px -20px rgba(31,35,80,.45)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
@@ -150,12 +159,11 @@ nav.views{max-width:1080px}.home{max-width:1080px}
   </header>
   <div class="home dk" id="homeview"><div class="dk-in">
     <div class="dk-top"><span class="dk-dot" aria-hidden="true"></span><b>PickMe AI</b><span class="dk-path">/ admin</span><span class="grow"></span><span class="dk-live"><i></i>LIVE</span><button class="dk-out" type="button" id="dkout">Sign out</button></div>
-    <div class="dk-kick">SELECT A VIEW</div>
+    <div class="dk-kick">YOUR CLIENTS</div>
     <h1>Welcome back, Ben.</h1>
-    <div class="dk-grid">
-      <button class="dk-card" type="button" data-view="results"><span class="dk-lab">01 / RESULTS · ALL CLIENTS</span><span class="dk-big"><span id="rxBig">—</span><small>visits from AI</small></span><span class="dk-rows" id="rxRows"></span><span class="dk-foot"><span id="peekres">Loading…</span><span class="grow"></span><span class="dk-go">Open →</span></span></button>
-      <button class="dk-card warm" type="button" data-view="plan"><span class="dk-lab">02 / CLIENT AI VISIBILITY UPGRADE PLANS</span><span class="dk-big"><span id="tdBig">—</span><small>owner to-dos open</small></span><span class="dk-prog"><div><i id="tdBar"></i></div><span id="tdDone"></span></span><span class="dk-foot"><span id="peekplan">Loading…</span><span class="grow"></span><span class="dk-go">Open →</span></span></button>
-    </div>
+    <p class="cc-sum"><span id="peekres">Loading…</span> <span class="cc-dot">·</span> <span id="peekplan">Loading…</span></p>
+    <div class="cc-grid" id="ccGrid"></div>
+    <div class="cc-links"><button class="btn" type="button" data-view="results">All results →</button><button class="btn" type="button" data-view="plan">All AI Visibility Upgrade Plans →</button></div>
   </div></div>
   <main id="resultsview" class="hidden"><h1 class="page">Results from AI</h1><p class="lead">Updated each morning.</p><div id="results"></div></main>
   <main id="planview" class="hidden">
@@ -210,8 +218,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)load
 
 function show(data){var first=!S.shown;S.shown=true;S.clients=data.clients||[];$("lock").classList.add("hidden");$("app").classList.remove("hidden");$("live").textContent="Live · checked "+when(data.serverTime||new Date().toISOString());render();
   var open=0,req=0,bl=0,rp=0;S.clients.forEach(function(c){open+=c.ownerTodo.req-c.ownerTodo.done;req+=c.ownerTodo.req;bl+=c.backlinks.sent;rp+=c.reddit.posted});
-  $("tdBig").textContent=String(open);$("tdBar").style.width=(req?Math.round((req-open)/req*100):0)+"%";$("tdDone").textContent=(req-open)+" / "+req+" DONE · "+S.clients.length+" CLIENTS";
-  $("peekplan").textContent=bl+" backlinks waiting · "+rp+" Reddit posted";
+  $("peekplan").textContent=open+" owner to-dos open · "+bl+" backlinks waiting";homeCards();
   if(first){applyView();loadResults(false)}else if(RX.at)drawResults()}
 /* ---------- results (shared by client portals and the admin page) ---------- */
 var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -271,12 +278,50 @@ function rxCacheSet(k,d){try{localStorage.setItem("pm-results-"+k,JSON.stringify
 function rxAsOf(t){try{return new Date(t).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return""}}
 function rxPh(loading){var b=el("div",{"class":"dk-spark ph"+(loading?" ld":""),"aria-hidden":"true"});[40,55,75,60,85].forEach(function(h){var i=el("i");i.style.height=h+"%";b.appendChild(i)});return b}
 function rxNote(t){return el("div",{"class":"dk-ft"},[el("em",{"class":"nt",text:t})])}
+function homeCards(){
+  var g=$("ccGrid");if(!g)return;g.textContent="";
+  var bySlug={},hq=[];(RX.list||[]).forEach(function(r){if(r.slug)bySlug[r.slug]=r;else hq.push(r)});
+  var items=S.clients.slice().sort(function(a,b){return a.name.localeCompare(b.name)}).map(function(p){return{p:p,r:bySlug[p.slug]||null,name:p.name,slug:p.slug}});
+  hq.forEach(function(r){items.push({p:null,r:r,name:r.name,slug:""})});
+  items.forEach(function(it){
+    var r=it.r,p=it.p,res=el("div",{"class":"cc-sec"},[el("span",{"class":"dk-lab",text:"RESULTS"})]);
+    if(r&&r.milestone_date){
+      res.appendChild(el("div",{"class":"dk-big"},[el("span",{text:rxN(r.visits)}),el("small",{text:"AI visits since "+rxD(r.milestone_date)})]));
+      var ft=rxFromTo(r);res.appendChild(ft?rxFtRow(ft):rxNote("Growth shows after the first full week"));
+      res.appendChild(el("div",{"class":"cc-line",text:r.leadsTracked?rxN(r.leads)+(r.leads===1?" booking or lead from AI":" bookings & leads from AI"):"Bookings & leads not tracked yet"}));
+    }else if(!RX.list){
+      res.appendChild(el("div",{"class":"dk-big"},[el("span",{"class":"word",text:RX.err?"Reconnecting":"Loading"})]));res.appendChild(rxPh(true));
+    }else{
+      res.appendChild(el("div",{"class":"dk-big"},[el("span",{"class":"word",text:"Setting up"})]));res.appendChild(rxNote("Starts once Google Analytics is on the site"));
+    }
+    var plan=el("div",{"class":"cc-sec warm"},[el("span",{"class":"dk-lab",text:"AI VISIBILITY UPGRADE PLAN"})]);
+    if(p){
+      var req=p.ownerTodo.req,done=p.ownerTodo.done,left=req-done;
+      plan.appendChild(el("div",{"class":"dk-big"},[el("span",{text:String(left)}),el("small",{text:left===1?"owner to-do open":"owner to-dos open"})]));
+      var bar=el("i");bar.style.width=(req?Math.round(done/req*100):0)+"%";
+      plan.appendChild(el("div",{"class":"dk-prog"},[el("div",null,[bar]),el("span",{text:done+" / "+req+" DONE"})]));
+      plan.appendChild(el("div",{"class":"cc-line",text:(p.backlinks.total?p.backlinks.complete+" of "+p.backlinks.total+" backlinks complete":"No backlinks yet")+" · "+(p.reddit.posts?p.reddit.posted+" of "+p.reddit.posts+" Reddit posted":"no Reddit posts yet")}));
+    }else plan.appendChild(el("div",{"class":"cc-line",text:"Your own site. No client portal."}));
+    var kids=[el("div",{"class":"cc-head"},[el("h2",{text:it.name}),el("span",{"class":"dk-path",text:it.slug?"/"+it.slug:"/hq"})]),res,plan],acts=el("div",{"class":"acts"});
+    var card=el("article",{"class":"cc"},kids);
+    if(p){
+      var open=el("button",{"class":"btn main",type:"button",text:"See client's view →"});open.addEventListener("click",function(){openPortal(p,open)});
+      var cp=el("button",{"class":"btn",type:"button",text:"Copy client link"});cp.addEventListener("click",function(){var u=safeUrl(p.url);if(u)copy(u);else toast("No link set")});
+      acts.appendChild(open);acts.appendChild(cp);
+      card.addEventListener("click",function(e){if(e.target.closest("button,a"))return;openPortal(p,open)});
+      card.title="Open "+p.name+"'s portal as they see it";
+    }else{
+      var det=el("a",{"class":"btn",href:"/portals/analytics/",target:"_blank",rel:"noopener",text:"Details →"});acts.appendChild(det);
+      card.addEventListener("click",function(e){if(e.target.closest("button,a"))return;window.open("/portals/analytics/","_blank","noopener")});
+    }
+    card.appendChild(acts);g.appendChild(card);
+  });
+}
 function drawResults(){
   var box=$("results"),peek=$("peekres");box.textContent="";
-  if(!RX.list){peek.textContent=RX.err?"Trying again in 30 seconds":"One moment";var bg=$("rxBig");bg.className="word";bg.nextElementSibling.textContent="";bg.textContent=RX.err?"Reconnecting":"Loading";var rr=$("rxRows");rr.textContent="";rr.appendChild(rxPh(true));rr.appendChild(rxNote(RX.err?"Numbers will be back shortly":"Getting this week's numbers"));if(RX.err)setTimeout(function(){if(RX.err&&!RX.loading)loadResults(true)},30000);box.appendChild(el("div",{"class":"rx-card"},[el("p",{"class":"rx-msg"+(RX.err?" err":""),text:RX.err?"The numbers could not load. Press Refresh in a moment.":"Loading the numbers…"})]));return}
+  if(!RX.list){peek.textContent=RX.err?"Trying again in 30 seconds":"One moment";homeCards();if(RX.err)setTimeout(function(){if(RX.err&&!RX.loading)loadResults(true)},30000);box.appendChild(el("div",{"class":"rx-card"},[el("p",{"class":"rx-msg"+(RX.err?" err":""),text:RX.err?"The numbers could not load. Press Refresh in a moment.":"Loading the numbers…"})]));return}
   var v=0,l=0;RX.list.forEach(function(c){v+=c.visits||0;l+=c.leads||0});
-  peek.textContent=RX.list.length+" clients measured · "+rxN(l)+(l===1?" booking or lead":" bookings or leads");var bg=$("rxBig");bg.className="";bg.nextElementSibling.textContent="visits from AI";bg.textContent=rxN(v);if(RX.cachedAt&&(RX.err||RX.loading))peek.textContent+=" · as of "+rxAsOf(RX.cachedAt);
-  var rows=$("rxRows");rows.textContent="";RX.list.forEach(function(c){var ft=rxFromTo(c);rows.appendChild(ft?rxFtRow(ft,c.name):el("div",{"class":"dk-ft"},[el("span",{"class":"nm",text:c.name}),el("b",{text:rxN(c.visits)+" visits, no full week yet"})]))});
+  peek.textContent=RX.list.length+" clients measured · "+rxN(l)+(l===1?" booking or lead":" bookings or leads");peek.textContent=rxN(v)+" AI visits · "+peek.textContent;if(RX.cachedAt&&(RX.err||RX.loading))peek.textContent+=" · as of "+rxAsOf(RX.cachedAt);homeCards();
   RX.list.forEach(function(c){var wrap=el("div",{"class":"rx-client"});rxBlock(c,"rx-card",c.name).forEach(function(n){wrap.appendChild(n)});
     var more=el("a",{"class":"rx-more",href:c.slug?"/"+c.slug+"/analytics/":"/portals/analytics/",target:"_blank",rel:"noopener",text:"Details →"});wrap.appendChild(more);box.appendChild(wrap)});
   var measured={};RX.list.forEach(function(c){if(c.slug)measured[c.slug]=1});
