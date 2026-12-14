@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F6F7F9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PickMeAI">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/app/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/app/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>PickMeAI Portal</title>
+<style>
+:root{--ink:#0B1324;--soft:#4A5468;--faint:#8590A3;--line:#E3E6EC;--bg:#F6F7F9;--accent:#1E3A8A;--accent-soft:#EEF2FB;--bad:#B42318;--ok:#0F7A55}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}
+.hidden{display:none!important}
+.card{width:100%;max-width:410px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:30px 26px 26px;box-shadow:0 24px 60px -30px rgba(31,35,80,.4)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:44px;height:44px;border-radius:12px;border:1px solid var(--line)}
+.brand b{display:block;font-size:17px;letter-spacing:-.01em}
+.brand span{display:block;font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--faint);letter-spacing:.06em}
+h1{font-size:25px;line-height:1.2;margin:24px 0 4px;letter-spacing:-.02em}
+.sub{margin:0 0 18px;color:var(--soft);font-size:15px}
+label{display:block;font-size:13.5px;font-weight:600;color:var(--soft);margin:12px 0 6px}
+.f{position:relative}
+.field{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+.field:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.f .field{padding-right:64px}
+.show{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--accent);font-size:13.5px;font-weight:600;padding:6px 8px;cursor:pointer}
+.hint{font-size:13px;color:var(--faint);margin-top:6px}
+.primary{width:100%;margin-top:18px;padding:13px 16px;border:0;border-radius:12px;color:#fff;font-weight:600;background:linear-gradient(135deg,#1E3A8A,#1D4ED8);cursor:pointer}
+.primary:disabled{opacity:.6;cursor:default}
+.msg{min-height:22px;margin-top:12px;color:var(--bad);font-size:14.5px}
+.links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:14.5px}
+.links button{border:0;background:none;padding:4px 0;color:var(--accent);font-weight:600;cursor:pointer}
+.foot{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--faint);text-align:center}
+.foot a{color:var(--soft)}
+.splash{text-align:center;color:var(--soft)}
+.spin{width:30px;height:30px;margin:0 auto 14px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.install{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--accent-soft);font-size:14px;color:var(--accent)}
+.install button{margin-left:6px;border:0;background:var(--accent);color:#fff;border-radius:8px;padding:5px 10px;font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand"><img src="/app/icon-192.png" alt=""><div><b>PickMeAI Portal</b><span>RESULTS · AI VISIBILITY UPGRADE PLAN</span></div></div>
+
+  <div id="splash" class="splash"><h1>&nbsp;</h1><div class="spin" aria-hidden="true"></div><div id="splashmsg">Signing you in…</div></div>
+
+  <form id="signin" class="hidden" novalidate>
+    <h1>Sign in</h1>
+    <p class="sub">See your results from AI and your AI Visibility Upgrade Plan.</p>
+    <label for="si-email">Email</label>
+    <input class="field" id="si-email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required>
+    <label for="si-pass">Password</label>
+    <div class="f"><input class="field" id="si-pass" type="password" autocomplete="current-password" required><button class="show" type="button" data-for="si-pass">Show</button></div>
+    <button class="primary" type="submit">Sign in</button>
+    <div class="msg" role="alert"></div>
+    <div class="links"><button type="button" data-go="signup">Create an account</button><button type="button" data-go="reset">Forgot password?</button></div>
+  </form>
+
+  <form id="signup" class="hidden" novalidate>
+    <h1>Create your account</h1>
+    <p class="sub">Use the access code Ben gave you. You only need it once.</p>
+    <label for="su-name">Your name</label>
+    <input class="field" id="su-name" type="text" autocomplete="name" maxlength="80">
+    <label for="su-email">Email</label>
+    <input class="field" id="su-email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required>
+    <label for="su-pass">Password</label>
+    <div class="f"><input class="field" id="su-pass" type="password" autocomplete="new-password" minlength="8" required><button class="show" type="button" data-for="su-pass">Show</button></div>
+    <div class="hint">At least 8 characters.</div>
+    <label for="su-code">Access code</label>
+    <input class="field" id="su-code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+    <button class="primary" type="submit">Create account</button>
+    <div class="msg" role="alert"></div>
+    <div class="links"><button type="button" data-go="signin">I already have an account</button></div>
+  </form>
+
+  <form id="reset" class="hidden" novalidate>
+    <h1>Reset your password</h1>
+    <p class="sub">Enter your email, your access code from Ben, and a new password.</p>
+    <label for="rs-email">Email</label>
+    <input class="field" id="rs-email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required>
+    <label for="rs-code">Access code</label>
+    <input class="field" id="rs-code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+    <label for="rs-pass">New password</label>
+    <div class="f"><input class="field" id="rs-pass" type="password" autocomplete="new-password" minlength="8" required><button class="show" type="button" data-for="rs-pass">Show</button></div>
+    <div class="hint">At least 8 characters.</div>
+    <button class="primary" type="submit">Set new password</button>
+    <div class="msg" role="alert"></div>
+    <div class="links"><button type="button" data-go="signin">Back to sign in</button></div>
+  </form>
+
+  <div id="installbox" class="install hidden"></div>
+  <div class="foot">Questions? <a href="mailto:Ben@pickme-ai.com">Ben@pickme-ai.com</a> · <a href="https://pickme-ai.com">PickMe-AI.com</a></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var API="https://qlrcgpqwkwmglwrrvsqm.supabase.co/functions/v1/portal", KEY="pm-app";
+var $=function(id){return document.getElementById(id)};
+function lget(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
+function lset(v){try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch(e){}}
+function api(body){return fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return{status:r.status,body:j}},function(){return{status:r.status,body:{}}})})}
+var MSG={wrong_login:"That email and password don't match.",wrong_code:"That access code doesn't match. Check the code Ben sent you.",exists:"There's already an account with this email. Sign in instead.",bad_email:"Enter a valid email address.",bad_password:"Use a password of at least 8 characters.",weak_password:"Pick a stronger password.",no_portal:"Your portal isn't set up yet. Ben has been told; check back soon.",locked:"Too many tries. Wait 15 minutes and try again.",signup_failed:"Something went wrong. Try again in a minute.",reset_failed:"Something went wrong. Try again in a minute."};
+function show(id){["splash","signin","signup","reset"].forEach(function(x){$(x).classList.toggle("hidden",x!==id)});var f=$(id).querySelector("input");if(f&&id!=="splash")setTimeout(function(){f.focus()},40);
+  try{history.replaceState(null,"",location.pathname+(id==="signin"||id==="splash"?"":"#"+id))}catch(e){}}
+function go(r){
+  var b=r.body;lset({refresh_token:b.session.refresh_token,access_token:b.session.access_token,email:b.email,role:b.role,name:b.name,slug:b.slug||null,url:b.url,at:Date.now()});
+  $("splashmsg").textContent="Opening "+(b.role==="admin"?"your clients":b.name)+"…";show("splash");
+  location.replace(b.url+"#t="+b.token);
+}
+function busy(form,on,label){var b=form.querySelector(".primary");b.disabled=on;if(on){b.dataset.l=b.textContent;b.textContent=label}else if(b.dataset.l)b.textContent=b.dataset.l}
+function submit(form,body,label){
+  var m=form.querySelector(".msg");m.textContent="";busy(form,true,label);
+  api(body).then(function(r){busy(form,false);if(r.status===200&&r.body.token)go(r);else m.textContent=MSG[r.body.error]||"Something went wrong. Try again in a minute."},
+    function(){busy(form,false);m.textContent="Can't reach the server. Check your connection and try again."});
+}
+var v=function(id){return $(id).value};
+$("signin").addEventListener("submit",function(e){e.preventDefault();var m=this.querySelector(".msg");
+  if(!v("si-email").trim()||!v("si-pass")){m.textContent="Enter your email and password.";return}
+  submit(this,{action:"account_login",email:v("si-email"),password:v("si-pass")},"Signing in…")});
+$("signup").addEventListener("submit",function(e){e.preventDefault();var m=this.querySelector(".msg");
+  if(!v("su-email").trim()){m.textContent=MSG.bad_email;return}if(v("su-pass").length<8){m.textContent=MSG.bad_password;return}if(!v("su-code").trim()){m.textContent="Enter the access code Ben gave you.";return}
+  submit(this,{action:"account_signup",name:v("su-name"),email:v("su-email"),password:v("su-pass"),code:v("su-code")},"Creating account…")});
+$("reset").addEventListener("submit",function(e){e.preventDefault();var m=this.querySelector(".msg");
+  if(!v("rs-email").trim()){m.textContent=MSG.bad_email;return}if(!v("rs-code").trim()){m.textContent="Enter the access code Ben gave you.";return}if(v("rs-pass").length<8){m.textContent=MSG.bad_password;return}
+  submit(this,{action:"account_reset",email:v("rs-email"),password:v("rs-pass"),code:v("rs-code")},"Saving…")});
+[].forEach.call(document.querySelectorAll("[data-go]"),function(b){b.addEventListener("click",function(){
+  var em=["si-email","su-email","rs-email"].map(v).filter(function(x){return x.trim()})[0]||"";
+  ["si-email","su-email","rs-email"].forEach(function(id){if(!$(id).value)$(id).value=em});show(b.dataset.go)})});
+[].forEach.call(document.querySelectorAll(".show"),function(b){b.addEventListener("click",function(){var i=$(b.dataset.for);var t=i.type==="password";i.type=t?"text":"password";b.textContent=t?"Hide":"Show"})});
+
+/* install prompt (Android / desktop Chrome) and a tip for iPhone */
+var deferred=null,standalone=window.matchMedia&&matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;var x=$("installbox");x.textContent="Add PickMeAI Portal to your home screen.";var b=document.createElement("button");b.type="button";b.textContent="Install";
+  b.addEventListener("click",function(){deferred.prompt();deferred.userChoice.then(function(){x.classList.add("hidden");deferred=null})});x.appendChild(b);x.classList.remove("hidden")});
+if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)){var ib=$("installbox");ib.textContent="Tip: tap Share, then “Add to Home Screen” to keep PickMeAI Portal as an app.";ib.classList.remove("hidden")}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/app/sw.js",{scope:"/app/"}).catch(function(){});
+
+/* start: sign out, resume a saved session, or show a form */
+var q=new URLSearchParams(location.search),saved=lget();
+if(q.has("signout")){
+  if(saved&&saved.access_token)api({action:"account_logout",access_token:saved.access_token}).catch(function(){});
+  lset(null);try{sessionStorage.clear()}catch(e){}
+  try{history.replaceState(null,"",location.pathname)}catch(e){}
+  if(saved&&saved.email)$("si-email").value=saved.email;
+  show("signin");return;
+}
+var start=(location.hash||"").replace("#","");
+if(saved&&saved.refresh_token){
+  $("splashmsg").textContent="Signing you in…";
+  api({action:"account_resume",refresh_token:saved.refresh_token}).then(function(r){
+    if(r.status===200&&r.body.token){go(r);return}
+    lset(null);$("si-email").value=saved.email||"";show("signin");
+    if(r.body.error==="no_portal")$("signin").querySelector(".msg").textContent=MSG.no_portal;
+  },function(){$("splashmsg").textContent="Can't reach the server. Check your connection, then reopen the app."});
+}else show(start==="signup"||start==="reset"?start:"signin");
+})();
+</script>
+</body>
+</html>

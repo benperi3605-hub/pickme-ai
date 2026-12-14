@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F6F7F9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PickMeAI">
+<link rel="manifest" href="/app/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/app/apple-touch-icon.png">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Client Portal · PickMe AI</title>
@@ -229,6 +234,8 @@ nav.views{max-width:920px;margin:0 auto;padding:0 18px 10px;display:flex;gap:8px
 .td-dd{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.td-dd>summary{cursor:pointer;font-size:14.5px;font-weight:600;color:var(--accent);list-style:none;display:flex;align-items:center;gap:6px}.td-dd>summary::-webkit-details-marker{display:none}.td-dd>summary:before{content:none!important;display:none!important}.td-dd>summary:after{content:"\25BE";font-size:12px;transition:transform .15s}.td-dd[open]>summary:after{transform:rotate(180deg)}.td-dd[open]>summary{color:var(--soft)}
 .td-card .note{margin-top:8px}
 .td-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.applink{margin:14px 0 0;font-size:14px;color:var(--soft)}.applink a{color:var(--accent);font-weight:600;text-decoration:none}
+.appout{border:1px solid var(--line);background:#fff;color:var(--soft);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
@@ -242,17 +249,18 @@ nav.views{max-width:920px;margin:0 auto;padding:0 18px 10px;display:flex;gap:8px
     <input class="field" id="pass" type="password" placeholder="Passcode" aria-label="Passcode" autocapitalize="off" autocomplete="off" spellcheck="false">
     <button class="primary" id="unlock" type="submit">Open portal</button>
     <div id="lockmsg" role="alert"></div>
+    <p class="applink">Have an account? <a href="/app/">Sign in</a> · <a href="/app/#signup">Create one</a></p>
   </form>
 </div>
 
 <div id="app" class="hidden">
   <header class="top">
-    <div class="bar"><button class="mark markbtn" id="homebtn" type="button" aria-label="Back to the start"><span class="dot"></span>PickMe AI</button><span class="biz" id="biz"></span><span class="grow"></span><span class="pill" id="save"><i></i><span>All changes saved</span></span></div>
+    <div class="bar"><button class="mark markbtn" id="homebtn" type="button" aria-label="Back to the start"><span class="dot"></span>PickMe AI</button><span class="biz" id="biz"></span><span class="grow"></span><span class="pill" id="save"><i></i><span>All changes saved</span></span><button class="appout hidden" type="button" data-appout>Sign out</button></div>
     <nav class="views hidden" id="views" aria-label="Views"><button class="vbtn" type="button" data-view="results">Results</button><button class="vbtn" type="button" data-view="plan">AI Visibility Upgrade Plan</button></nav>
     <nav class="tabs" id="tabs" aria-label="Sections"></nav>
   </header>
   <div class="home dk" id="homeview"><div class="dk-in">
-    <div class="dk-top"><span class="dk-dot" aria-hidden="true"></span><b>PickMe AI</b><span class="dk-path" id="dkpath"></span><span class="grow"></span><span class="dk-live"><i></i>LIVE</span></div>
+    <div class="dk-top"><span class="dk-dot" aria-hidden="true"></span><b>PickMe AI</b><span class="dk-path" id="dkpath"></span><span class="grow"></span><span class="dk-live"><i></i>LIVE</span><button class="appout hidden" type="button" data-appout>Sign out</button></div>
     <div class="dk-kick">SELECT A VIEW</div>
     <h1 id="hello">Welcome back.</h1>
     <div class="dk-grid">
@@ -276,6 +284,8 @@ nav.views{max-width:920px;margin:0 auto;padding:0 18px 10px;display:flex;gap:8px
 <script>
 (function(){
 "use strict";
+var APP=(function(){try{return JSON.parse(localStorage.getItem("pm-app")||"null")}catch(e){return null}})();
+function appOut(){location.href="/app/?signout=1"}
 var SLUG=document.body.dataset.slug, API=document.body.dataset.api, TKEY="pm-portal-token-"+SLUG, WKEY="pm-portal-who";
 var S={token:null,content:null,answers:{},meta:{},auto:{},pending:{},timers:{},inflight:0,failed:false};
 var $=function(id){return document.getElementById(id)};
@@ -291,7 +301,7 @@ function toast(t,undo){var x=$("toast");x.textContent="";x.appendChild(el("span"
   x.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){x.classList.remove("show")},undo?7000:1800)}
 
 /* ---------- lock ---------- */
-function showLock(msg){$("app").classList.add("hidden");$("lock").classList.remove("hidden");$("lockmsg").textContent=msg||"";S.token=null;sset(TKEY,null);setTimeout(function(){$("pass").focus()},50)}
+function showLock(msg){if(APP&&APP.refresh_token){location.replace("/app/");return}$("app").classList.add("hidden");$("lock").classList.remove("hidden");$("lockmsg").textContent=msg||"";S.token=null;sset(TKEY,null);setTimeout(function(){$("pass").focus()},50)}
 $("lockform").addEventListener("submit",function(ev){
   ev.preventDefault();var p=$("pass").value;if(!p.trim()){$("lockmsg").textContent="Enter the passcode.";return}
   var b=$("unlock");b.disabled=true;b.textContent="Opening…";$("lockmsg").textContent="";
@@ -663,6 +673,7 @@ function boot(data){
 }
 $("who").addEventListener("input",function(){lset(WKEY,$("who").value)});
 
+[].forEach.call(document.querySelectorAll("[data-appout]"),function(b){if(APP&&APP.refresh_token&&APP.role!=="admin")b.classList.remove("hidden");b.addEventListener("click",appOut)});
 /* resume a session in this tab */
 /* one-time sign-in handed over from Ben's admin page */
 (function(){var m=(location.hash||"").match(/^#t=([0-9]+\.[0-9a-f]{64})$/);if(m){sset(TKEY,m[1]);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}})();

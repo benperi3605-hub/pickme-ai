@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F6F7F9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PickMeAI">
+<link rel="manifest" href="/app/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/app/apple-touch-icon.png">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Client Portals · PickMe AI</title>
@@ -132,6 +137,8 @@ nav.views{max-width:1080px}.home{max-width:1080px}
 .cc-line{font-size:14px;color:var(--soft)}.cc .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
 .cc a.btn{text-decoration:none;color:inherit}.cc-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .card.tile{cursor:pointer;transition:border-color .15s,box-shadow .15s}.card.tile:hover{border-color:var(--accent);box-shadow:0 12px 30px -20px rgba(31,35,80,.45)}
+.applink{margin:14px 0 0;font-size:14px;color:var(--soft)}.applink a{color:var(--accent);font-weight:600;text-decoration:none}
+.appout{border:1px solid var(--line);background:#fff;color:var(--soft);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
@@ -145,6 +152,7 @@ nav.views{max-width:1080px}.home{max-width:1080px}
     <input class="field" id="pass" type="password" placeholder="Admin passcode" aria-label="Admin passcode" autocapitalize="off" autocomplete="off" spellcheck="false">
     <button class="primary" id="unlock" type="submit">Open</button>
     <div id="lockmsg" role="alert"></div>
+    <p class="applink">Have an account? <a href="/app/">Sign in</a> · <a href="/app/#signup">Create one</a></p>
   </form>
 </div>
 
@@ -179,6 +187,8 @@ nav.views{max-width:1080px}.home{max-width:1080px}
 <script>
 (function(){
 "use strict";
+var APP=(function(){try{return JSON.parse(localStorage.getItem("pm-app")||"null")}catch(e){return null}})();
+function appOut(){location.href="/app/?signout=1"}
 var API=document.body.dataset.api,TKEY="pm-admin-token",S={token:null,clients:[]};
 var $=function(id){return document.getElementById(id)};
 function el(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="text")e.textContent=attrs[k];else if(k==="class")e.className=attrs[k];else e.setAttribute(k,attrs[k])}(kids||[]).forEach(function(c){if(c)e.appendChild(c)});return e}
@@ -189,7 +199,7 @@ function toast(t){var x=$("toast");x.textContent=t;x.classList.add("show");clear
 function when(iso){if(!iso)return"never";try{return new Date(iso).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return""}}
 function safeUrl(u){return typeof u==="string"&&/^https:\/\/[^\s"'<>]+$/.test(u)?u:null}
 
-function showLock(msg){S.shown=false;$("app").classList.add("hidden");$("lock").classList.remove("hidden");$("lockmsg").textContent=msg||"";S.token=null;sset(TKEY,null);setTimeout(function(){$("pass").focus()},50)}
+function showLock(msg){if(APP&&APP.refresh_token){location.replace("/app/");return}S.shown=false;$("app").classList.add("hidden");$("lock").classList.remove("hidden");$("lockmsg").textContent=msg||"";S.token=null;sset(TKEY,null);setTimeout(function(){$("pass").focus()},50)}
 $("lockform").addEventListener("submit",function(ev){
   ev.preventDefault();var p=$("pass").value;if(!p.trim()){$("lockmsg").textContent="Enter the passcode.";return}
   var b=$("unlock");b.disabled=true;b.textContent="Opening…";$("lockmsg").textContent="";
@@ -211,7 +221,7 @@ function load(manual){
   },function(){b.disabled=false;b.textContent="Refresh";if(manual)toast("No connection")});
 }
 $("refresh").addEventListener("click",function(){load(true);if(VIEW==="results")loadResults(true)});
-$("signout").addEventListener("click",function(){showLock("Signed out.")});
+$("signout").addEventListener("click",function(){if(APP)appOut();else showLock("Signed out.")});
 $("filter").addEventListener("input",render);
 setInterval(function(){if(!document.hidden)load(false)},30000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)load(false)});
@@ -339,7 +349,7 @@ function setView(v){var want=v==="home"?"":"#"+v;if((location.hash||"")===want){
   if(v==="home"){try{history.pushState(null,"",location.pathname+location.search)}catch(e){location.hash=""}applyView()}else location.hash=v}
 window.addEventListener("hashchange",applyView);window.addEventListener("popstate",applyView);
 [].forEach.call(document.querySelectorAll("[data-view]"),function(b){b.addEventListener("click",function(){setView(b.dataset.view)})});
-$("homebtn").addEventListener("click",function(){setView("home")});$("dkout").addEventListener("click",function(){showLock("Signed out.")});
+$("homebtn").addEventListener("click",function(){setView("home")});$("dkout").addEventListener("click",function(){if(APP)appOut();else showLock("Signed out.")});
 setInterval(function(){if(VIEW==="results"&&!document.hidden&&S.token)loadResults(false)},300000);
 
 function openPortal(c,btn){
@@ -386,6 +396,7 @@ function render(){
     box.appendChild(card);
   });
 }
+(function(){var m=(location.hash||"").match(/^#t=([0-9]+\.[0-9a-f]{64})$/);if(m){sset(TKEY,m[1]);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}})();
 var saved=sget(TKEY);
 if(saved){S.token=saved;api({action:"admin_overview",token:saved}).then(function(r){if(r.status===200)show(r.body);else showLock("")},function(){showLock("")})}else showLock("");
 })();
