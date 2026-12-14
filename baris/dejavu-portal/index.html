@@ -163,6 +163,8 @@ details.wk{margin-top:8px}details.wk>summary{font-size:14px;color:var(--soft);fo
 .td-steps .tx{font-size:15px;line-height:1.45;overflow-wrap:anywhere}.td-steps .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .td-steps code{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;background:#F3F4F6;border-radius:6px;padding:2px 6px}
 .td-next{margin-top:10px;font-size:14px;color:var(--soft)}
+details.how{margin-top:14px;border:1.5px solid var(--accent);border-radius:12px;background:#F7FAF9}details.how>summary{display:flex;align-items:center;gap:10px;padding:12px 14px;font-size:15px;font-weight:700;color:var(--accent)}details.how>summary::before{content:"+";display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:18px;line-height:1;font-weight:700;flex:none}details.how[open]>summary::before{content:"\2212"}details.how>.sub,details.how>ol,details.how>.td-next{margin-left:14px;margin-right:14px}details.how>.td-next{margin-bottom:14px}
+
 .td-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
 </style>
 </head>
@@ -330,7 +332,7 @@ var R={
       if(s.copy)acts.appendChild(copyBtn(function(){return s.copy}));
       var tx=el("div",{"class":"tx",text:s.t});if(s.copy)tx.appendChild(el("div",null,[el("code",{text:s.copy})]));
       ol.appendChild(el("li",null,[el("div",null,[tx,(s.link||s.copy)?acts:null])]))});
-      how=el("details",{"data-k":"how."+p.id},[el("summary",{text:p.stepsTitle||("Exact steps ("+p.steps.length+")")}),p.stepsNote?el("p",{"class":"sub",text:p.stepsNote}):null,ol,p.after?el("p",{"class":"td-next",text:"Then: "+p.after}):null])}
+      how=el("details",{"class":"how","data-k":"how."+p.id},[el("summary",{text:"Show the exact steps ("+p.steps.length+")"+(p.stepsTime?" · "+p.stepsTime:"")}),p.stepsNote?el("p",{"class":"sub",text:p.stepsNote}):null,ol,p.after?el("p",{"class":"td-next",text:"Then: "+p.after}):null])}
     box.appendChild(el("div",{"class":"item"},[el("div",{"class":"itemhead"},[el("div",null,[el("h4",{text:p.name})]),toggle(k,sec.check||"Done")]),dl,how,el("div",{"class":"note"},[text(sec.id+"."+p.id+".note","Who manages it, or any note (optional)")]),byline([k,sec.id+"."+p.id+".note"])]))});
   if(sec.details){var dl2=el("dl",{"class":"kv"});sec.details.forEach(function(d){dl2.appendChild(el("dt",{text:d[0]}));dl2.appendChild(el("dd",{text:d[1]}))});
     box.appendChild(el("details",null,[el("summary",{text:sec.detailsTitle||"Details"}),el("p",{"class":"sub",text:sec.detailsNote||""}),dl2]))}
