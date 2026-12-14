@@ -238,6 +238,28 @@ nav.views{max-width:920px;margin:0 auto;padding:0 18px 10px;display:flex;gap:8px
 .appout{border:1px solid var(--line);background:#fff;color:var(--soft);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
 .btn.nope{background:#fff;color:var(--faint);border-color:var(--line)}.btn.nope:hover{color:var(--bad);border-color:#F3C9C4}
 .nope-l{margin-top:14px}.nope-l ul{list-style:none;margin:8px 0 0;padding:0}.nope-l li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}.nope-l li span{flex:1}
+.rx-more{margin-top:18px}
+.rx-lvl{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:12px}
+.rx-lvl>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:16px 48px 16px 18px;position:relative}
+.rx-lvl>summary::-webkit-details-marker{display:none}
+.rx-lvl>summary:before{content:none!important;display:none!important}.rx-lvl>summary b{color:var(--ink)}
+.rx-lvl>summary:after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700}
+.rx-lvl[open]>summary:after{content:"–"}
+.rx-lvl>summary b{font-size:16.5px}.rx-lvl>summary small{color:var(--soft);font-size:13.5px}
+.rx-lvl.deep{background:#FAFBFD;margin:18px 0 4px}
+.rx-lbody{padding:0 18px 18px}
+.rx-blk{margin-top:18px}.rx-blk h3{margin:0 0 4px;font-size:15.5px}
+.rx-kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.rx-k{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}.rx-kv{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.rx-note.down{color:var(--bad)}
+.rx-tw{overflow-x:auto;margin-top:8px}
+.rx-tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.rx-tbl th{text-align:left;font-size:12.5px;color:var(--soft);font-weight:600;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rx-tbl td{padding:7px 8px;border-bottom:1px solid var(--line)}.rx-tbl .n{text-align:right}.rx-tbl .up{color:var(--ok);font-weight:600}.rx-tbl .down{color:var(--bad)}.rx-tbl .z{color:var(--faint)}
+.rx-funnel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px;text-align:center}
+.rx-funnel>div{border:1px solid var(--line);border-radius:12px;padding:10px 6px;background:#fff}.rx-funnel b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.rx-funnel span{font-size:12.5px;color:var(--soft)}
+.rx-defs{margin-top:18px}.rx-defs summary{cursor:pointer;color:var(--soft);font-size:13.5px}.rx-defs p{font-size:13px;color:var(--soft)}
+@media(max-width:640px){.rx-funnel{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
@@ -616,6 +638,70 @@ function rxBlock(c,cardCls,title){
   return out;
 }
 
+/* ---------- More detailed analytics (2026-12-14): two levels under the results ---------- */
+var RXO={l2:false,l3:false};
+function rxPct(v){return(v>0?"+":"")+v+"%"}
+function rxChg(r){/* r:{last7,prior7,change,unit} */
+  if(r.change===null||r.change===undefined){return r.last7>0&&!r.prior7?{t:"New",c:"up"}:{t:"—",c:""}}
+  var t=r.unit==="pts"?(r.change>0?"+":"")+r.change+" pts":rxPct(r.change);return{t:t,c:r.change>0?"up":r.change<0?"down":""}}
+function rxTable(cols,rows,empty){/* cols:[{t,n}] rows:[[cell...]] cell: string or {t,c} */
+  var th=el("tr");cols.forEach(function(c){th.appendChild(el("th",{"class":c.n?"n":"",text:c.t}))});
+  var tb=el("tbody");
+  if(!rows.length)tb.appendChild(el("tr",null,[el("td",{colspan:String(cols.length),"class":"z",text:empty||"Nothing yet."})]));
+  rows.forEach(function(r){var tr=el("tr");r.forEach(function(v,i){var o=typeof v==="object"&&v!==null?v:{t:String(v)};tr.appendChild(el("td",{"class":(cols[i].n?"n ":"")+(o.c||""),text:o.t}))});tb.appendChild(tr)});
+  return el("div",{"class":"rx-tw"},[el("table",{"class":"rx-tbl"},[el("thead",null,[th]),tb])])}
+function rxSec(title,sub,kids){var s=el("div",{"class":"rx-blk"},[el("h3",{text:title})]);if(sub)s.appendChild(el("p",{"class":"rx-sub",text:sub}));(kids||[]).forEach(function(k){if(k)s.appendChild(k)});return s}
+var RX_EVENTS={book_appointment:"Booked an appointment",generate_lead:"Sent a lead",form_submit:"Sent a form",form_start:"Started a form",click:"Clicked a link out",phone_click:"Tapped the phone number",call_click:"Tapped the phone number",email_click:"Clicked the email",squire_link_click:"Clicked the booking link",file_download:"Downloaded a file",view_search_results:"Searched the site"};
+function rxMore(c){
+  if(!c||!c.milestone_date)return null;
+  var d=c.detail&&!c.detail.error?c.detail:null,x=c.exact||{},rv=c.revenue||{};
+  var l2=el("details",{"class":"rx-lvl"},[el("summary",null,[el("b",{text:"More detailed analytics"}),el("small",{text:"All visits, which AI tools, visit to customer"})])]);
+  if(RXO.l2)l2.open=true;l2.addEventListener("toggle",function(){RXO.l2=l2.open});
+  var body2=el("div",{"class":"rx-lbody"});l2.appendChild(body2);
+  /* this week at a glance */
+  if(d){var pick=["sessions","users","organic","key_events"],g=el("div",{"class":"rx-kgrid"});
+    d.kpis.filter(function(k){return pick.indexOf(k.metric)>=0}).forEach(function(k){var ch=rxChg(k);
+      g.appendChild(el("div",{"class":"rx-k"},[el("div",{"class":"rx-lab",text:k.label}),el("div",{"class":"rx-kv",text:rxN(k.last7)}),el("div",{"class":"rx-note "+ch.c,text:ch.t+" vs. week before"})]))});
+    body2.appendChild(rxSec("Last 7 days, all visitors",rxD(d.from)+" – "+rxD(d.to)+", compared with the 7 days before.",[g]))}
+  /* all visits vs AI visits by week */
+  var tr=(c.traffic||[]),ai={};(c.weeks||[]).forEach(function(r){ai[r.a]=r.total||0});
+  if(tr.length){
+    var rows=tr.map(function(t){var a=ai[t.a],share=a!==undefined&&t.value?Math.round(a/t.value*1000)/10+"%":"—";
+      return[(t.before?"Before launch · ":"")+rxWk(t)+(t.partial?" (so far)":""),rxN(t.value),a!==undefined?rxN(a):"—",share]});
+    var full=tr.filter(function(t){return!t.partial}),avg=function(a){return a.length?Math.round(a.reduce(function(s,t){return s+t.value},0)/a.length):null};
+    var bf=avg(full.filter(function(t){return t.before})),af=avg(full.filter(function(t){return!t.before})),note="All sources: Google, AI, social, direct and the rest.";
+    if(bf!==null&&af!==null)note="Average week, all visits: "+rxN(bf)+" before launch → "+rxN(af)+" since"+(bf>0?" ("+rxPct(Math.round((af-bf)/bf*100))+").":".");
+    tr.forEach(function(t){if(t.bot>0)note+=" Left out: "+rxN(t.bot)+" bot visits on "+rxD(t.botDay)+"."});
+    body2.appendChild(rxSec("All visits and AI visits per week",note,[rxTable([{t:"Week"},{t:"All visits",n:1},{t:"AI visits",n:1},{t:"AI share",n:1}],rows)]))}
+  /* visit to customer */
+  function fb(v,t){return el("div",null,[el("b",{text:v}),el("span",{text:t})])}
+  body2.appendChild(rxSec("AI visit to customer",null,[el("div",{"class":"rx-funnel"},[fb(rxN(c.visits),"AI visits"),fb(c.leadsTracked?rxN(c.leads):"—","Bookings & leads"),fb(rv.reported?rxN(rv.deals):"—","Customers"),fb(rv.reported?"$"+rxN(rv.value):"—","Revenue")])]));
+  /* which AI tools */
+  if(x.tracked){
+    body2.appendChild(rxSec("Which AI tools sent visitors","Since "+rxD(x.since)+", counted visit by visit.",[rxTable([{t:"AI tool"},{t:"Visits",n:1},{t:"Bookings & leads",n:1}],(x.tools||[]).filter(function(r){return r.exact+r.matched+r.bookings>0}).map(function(r){return[r.tool,rxN(r.exact+r.matched),{t:rxN(r.bookings),c:r.bookings?"up":""}]}),"No visits from AI tools recorded yet.")]))
+  }else if(d){
+    body2.appendChild(rxSec("Which AI tools sent visitors","Last 28 days, from Google Analytics.",[rxTable([{t:"Source"},{t:"Visits",n:1}],d.sources.filter(function(s){return s.last28>0}).map(function(s){return[s.source,rxN(s.last28)]}),"No AI visits in the last 28 days.")]))}
+
+  /* level 3: everything on the analytics dashboard */
+  var l3=el("details",{"class":"rx-lvl deep"},[el("summary",null,[el("b",{text:"Full analytics detail"}),el("small",{text:"Every Google Analytics number we track for you"})])]);
+  if(RXO.l3)l3.open=true;l3.addEventListener("toggle",function(){RXO.l3=l3.open});
+  var body3=el("div",{"class":"rx-lbody"});l3.appendChild(body3);
+  if(d){
+    body3.appendChild(rxSec("Key numbers",rxD(d.from)+" – "+rxD(d.to)+" vs. the 7 days before.",[rxTable([{t:"Number"},{t:"Last 7 days",n:1},{t:"7 days before",n:1},{t:"Change",n:1}],d.kpis.map(function(k){var ch=rxChg(k),f=function(v){return k.unit==="pts"?v+"%":rxN(v)};return[k.label,f(k.last7),f(k.prior7),{t:ch.t,c:ch.c}]}))]));
+    body3.appendChild(rxSec("AI visits by source","Named AI tools first, then visits that hide where they came from (many AI apps do).",[rxTable([{t:"Source"},{t:"Last 7 days",n:1},{t:"7 days before",n:1},{t:"Last 28 days",n:1}],d.sources.map(function(s){return[s.source,rxN(s.last7),rxN(s.prior7),rxN(s.last28)]}),"No AI visits in the last 28 days.")]));
+    body3.appendChild(rxSec("Last 4 weeks",null,[rxTable([{t:"Week"},{t:"All visits",n:1},{t:"From search",n:1},{t:"AI visits",n:1},{t:"Key actions",n:1}],d.weeks.map(function(w){return[rxWk(w),rxN(w.sessions),rxN(w.organic),rxN(w.ai),rxN(w.key_events)]}))]));
+    body3.appendChild(rxSec("What visitors did","Actions Google Analytics recorded. Key actions count as leads.",[rxTable([{t:"Action"},{t:"Key action",n:0},{t:"Last 7 days",n:1},{t:"7 days before",n:1},{t:"Change",n:1}],d.events.map(function(e){var ch=rxChg({last7:e.last7,prior7:e.prior7,change:e.change});return[RX_EVENTS[e.event]||e.event,e.key?{t:"Yes",c:"up"}:"No",rxN(e.last7),rxN(e.prior7),{t:ch.t,c:ch.c}]}),"No actions recorded yet.")]));
+    body3.appendChild(rxSec("Top pages people land on","Last 7 days, all visitors.",[rxTable([{t:"Page"},{t:"Last 7 days",n:1},{t:"7 days before",n:1},{t:"Change",n:1}],d.landing.map(function(p){var ch=rxChg({last7:p.last7,prior7:p.prior7,change:p.change});return[p.page,rxN(p.last7),rxN(p.prior7),{t:ch.t,c:ch.c}]}),"No visits in the last 7 days.")]));
+  }else body3.appendChild(el("p",{"class":"rx-sub",text:"Full detail shows here after the next daily update."}));
+  if(x.tracked){
+    body3.appendChild(rxSec("AI tools, in full","Visits, bookings, and how often each AI read your site.",[rxTable([{t:"AI tool"},{t:"Clicked through",n:1},{t:"Matched",n:1},{t:"Bookings & leads",n:1},{t:"Read to answer",n:1},{t:"Read for search",n:1},{t:"Read for training",n:1}],(x.tools||[]).map(function(r){return[r.tool,rxN(r.exact),rxN(r.matched),rxN(r.bookings),rxN(r.answer),rxN(r.index),rxN(r.training)]}),"No AI activity recorded yet.")]));
+    body3.appendChild(rxSec("Latest visits from AI tools","Boston time.",[rxTable([{t:"When"},{t:"AI tool"},{t:"Page"},{t:"Device"},{t:"Booked or contacted"}],(x.visits||[]).map(function(v){return[v.when,v.tool,v.path,v.device,v.lead?{t:v.lead,c:"up"}:"No"]}),"No visits from AI tools recorded yet.")]));
+  }
+  body3.appendChild(el("details",{"class":"rx-defs"},[el("summary",{text:"What these numbers mean"}),
+    el("p",{text:"AI visits: visits from named AI tools (ChatGPT, Gemini, Copilot, Perplexity, Claude and others), plus visits with no source that look like AI apps (new visitors landing on a service or about page). From search: Google and Bing, unpaid. Key actions: bookings, calls, forms and other actions marked as leads. Engagement rate: share of visits that stayed 10+ seconds, viewed 2+ pages or took an action. Clicked through: arrived carrying the AI tool's name. Matched: no source, but that AI read the page minutes before. Source: Google Analytics and the PickMe tracker."})]));
+  body2.appendChild(l3);
+  return el("div",{"class":"rx-more"},[l2]);
+}
 var DATA=document.body.dataset.data,VIEW="home",RX={loading:false,data:null,missing:false,err:false,at:0};
 function loadResults(force){
   if(!S.token||RX.loading)return;
@@ -649,6 +735,7 @@ function drawResults(){
   if(RX.data){
     homeRes(RX.data);
     rxBlock(RX.data,"sec","Results from AI").forEach(function(n){box.appendChild(n)});
+    var more=rxMore(RX.data);if(more)box.appendChild(more);
     var go=el("button",{"class":"cta",type:"button",text:"Open your AI Visibility Upgrade Plan →"});go.addEventListener("click",function(){setView("plan")});
     box.appendChild(el("section",{"class":"sec"},[el("h2",{"class":"rx-h2",text:"Want more?"}),el("p",{"class":"rx-sub",text:"See what we are doing next."}),el("div",{"class":"acts"},[go])]));
     return;
