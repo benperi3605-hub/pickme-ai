@@ -122,7 +122,8 @@ nav.views{max-width:1080px}.home{max-width:1080px}
 .dk-prog{display:flex;flex-direction:column;gap:8px}.dk-prog div{height:6px;background:#EDEFF3;border-radius:999px;overflow:hidden}.dk-prog i{display:block;height:100%;width:0;background:var(--warn);transition:width .5s}.dk-prog span{font-size:12px;color:var(--soft)}
 .dk-foot{display:flex;align-items:center;gap:10px;margin-top:auto;font-size:15px;color:var(--soft)}.dk-go{color:var(--accent);font-weight:700;white-space:nowrap}.warm .dk-go{color:var(--warn)}
 @media(max-width:720px){.dk-grid{grid-template-columns:1fr}.home.dk h1{font-size:32px}.dk-kick{margin-top:36px}.dk-big span{font-size:60px}.dk-card{min-height:0}.dk-rows .nm{min-width:0;flex-basis:100%}}
-.dk-in{max-width:1180px}</style>
+.dk-in{max-width:1180px}.card.tile{cursor:pointer;transition:border-color .15s,box-shadow .15s}.card.tile:hover{border-color:var(--accent);box-shadow:0 12px 30px -20px rgba(31,35,80,.45)}
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body data-api="https://qlrcgpqwkwmglwrrvsqm.supabase.co/functions/v1/portal" data-data="https://script.google.com/macros/s/AKfycbzWpmdi52hbIq0VNg1_6y8Q4hhLxWyg5iTZW9VStdrFBZF0mCE25NoXYN5arqcRGSuzbg/exec">
@@ -301,11 +302,11 @@ function openPortal(c,btn){
   var w=window.open("about:blank","_blank");if(w)w.opener=null;
   btn.disabled=true;btn.textContent="Opening…";
   api({action:"admin_open",token:S.token,target:c.slug}).then(function(r){
-    btn.disabled=false;btn.textContent="Open portal";
+    btn.disabled=false;btn.textContent="See client's view →";
     if(r.status===200&&safeUrl(r.body.url)&&/^[0-9]+\.[0-9a-f]{64}$/.test(r.body.token||"")){
       var dest=r.body.url+"#t="+r.body.token;if(w)w.location.replace(dest);else location.href=dest;
     }else{if(w)w.close();if(r.status===401)showLock("Session ended. Enter the passcode again.");else toast("Could not open that portal")}
-  },function(){btn.disabled=false;btn.textContent="Open portal";if(w)w.close();toast("No connection")});
+  },function(){btn.disabled=false;btn.textContent="See client's view →";if(w)w.close();toast("No connection")});
 }
 function copy(t){var done=function(){toast("Link copied (the client still needs the passcode)")};
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,function(){toast("Copy failed")});else toast("Copy failed")}
@@ -333,9 +334,11 @@ function render(){
     (c.events||[]).forEach(function(e){var li=el("li",null,[el("time",{text:when(e.at)}),el("span",{"class":"tag "+e.kind,text:e.kind.replace("_"," ")}),el("span",{text:e.summary})]);
       var u=safeUrl(e.evidence);if(u){li.appendChild(document.createTextNode(" "));li.appendChild(el("a",{href:u,target:"_blank",rel:"noopener noreferrer",text:"proof"}))}ev.appendChild(li)});
     var act=c.events&&c.events.length?el("details",null,[el("summary",{text:"Activity ("+c.events.length+")"}),ev]):el("p",{"class":"sub",text:"No activity logged yet."});
-    var open=el("button",{"class":"btn main",type:"button",text:"Open portal"});open.addEventListener("click",function(){openPortal(c,open)});
+    var open=el("button",{"class":"btn main",type:"button",text:"See client's view →"});open.addEventListener("click",function(){openPortal(c,open)});
     var cp=el("button",{"class":"btn",type:"button",text:"Copy client link"});cp.addEventListener("click",function(){var u=safeUrl(c.url);if(u)copy(u);else toast("No link set")});
-    box.appendChild(el("article",{"class":"card"},[el("div",null,[el("h2",{text:c.name}),el("p",{"class":"sub",text:c.url||"no link set"})]),b.total?stack:null,b.total?leg:null,rows,act,el("div",{"class":"acts"},[open,cp])]));
+    var card=el("article",{"class":"card tile",title:"Open "+c.name+"'s portal as they see it"},[el("div",null,[el("h2",{text:c.name}),el("p",{"class":"sub",text:c.url||"no link set"})]),b.total?stack:null,b.total?leg:null,rows,act,el("div",{"class":"acts"},[open,cp])]);
+    card.addEventListener("click",function(e){if(e.target.closest("button,a,summary,details"))return;openPortal(c,open)});
+    box.appendChild(card);
   });
 }
 var saved=sget(TKEY);
