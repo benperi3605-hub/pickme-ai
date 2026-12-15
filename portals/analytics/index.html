@@ -164,8 +164,8 @@ function view(c){
   var rv=c.revenue||{},ft=(function(){var b=null,l=null;(c.weeks||[]).forEach(function(r){if(r.baseline)b=r;else if(!r.partial&&r.growth!==null&&r.growth!==undefined)l=r});return b&&l?{from:b.total||0,to:l.total||0,growth:l.growth,plus:l.plus}:null})();
   out.push(el("section",{"class":"tiles"},[
     tile("AI visits",n(c.visits),ft?n(ft.from)+" → "+n(ft.to)+"/wk · "+growth(ft):"",false,ft&&ft.growth>0),
-    tile("Bookings & leads",c.leadsTracked?n(c.leads):"—",c.leadsTracked?"From AI visits":"Not tracked yet",!c.leadsTracked),
-    tile("Revenue",rv.reported?"$"+n(rv.value):"—",rv.reported?n(rv.deals)+(rv.deals===1?" deal":" deals"):"Not reported yet",!rv.reported)
+    tile("Bookings & leads",c.leadsTracked?n(c.leads):"—",c.leadsTracked?(c.confirmed?n(c.confirmed)+" confirmed by client":"From AI visits"):"Not tracked yet",!c.leadsTracked),
+    tile("Revenue",rv.reported?"$"+n(rv.value):"—",rv.deals?n(rv.deals)+(rv.deals===1?" client won from AI":" clients won from AI")+(rv.reported?"":" · amount not reported yet"):"Not reported yet",!rv.reported&&!rv.deals,!!rv.deals)
   ]));
 
   var bars=el("div",{"class":"bars"}),max=Math.max.apply(null,c.weeks.map(function(r){return r.total||0}).concat([1]));
@@ -178,7 +178,7 @@ function view(c){
   out.push(el("section",{"class":"card"},[el("h2",{text:"AI visits per week"}),el("p",{"class":"sub",text:"% vs. before launch."}),bars]));
 
   function fb(v,t){return el("div",null,[el("b",{text:v}),el("span",{text:t})])}
-  out.push(el("section",{"class":"card"},[el("h2",{text:"AI visit to customer"}),el("div",{"class":"funnel"},[fb(n(c.visits),"AI visits"),fb(c.leadsTracked?n(c.leads):"—","Bookings & leads"),fb(rv.reported?n(rv.deals):"—","Customers"),fb(rv.reported?"$"+n(rv.value):"—","Revenue")])]));
+  out.push(el("section",{"class":"card"},[el("h2",{text:"AI visit to customer"}),el("div",{"class":"funnel"},[fb(n(c.visits),"AI visits"),fb(c.leadsTracked?n(c.leads):"—","Bookings & leads"),fb(rv.deals?n(rv.deals):"—","Customers"),fb(rv.reported?"$"+n(rv.value):"—","Revenue")])]));
 
   var full=c.traffic.filter(function(t){return!t.partial});
   if(full.length>=2){

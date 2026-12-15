@@ -620,8 +620,8 @@ function rxBlock(c,cardCls,title){
   var rv=c.revenue||{},ft=(typeof rxFromTo==="function")?rxFromTo(c):null;
   out.push(el("div",{"class":"rx-tiles"},[
     tile("AI visits",rxN(c.visits),ft?rxN(ft.from)+" → "+rxN(ft.to)+"/wk · "+rxG(ft):"",false,ft&&ft.growth>0),
-    tile("Bookings & leads",c.leadsTracked?rxN(c.leads):"—",c.leadsTracked?"From AI visits":"Not tracked yet",!c.leadsTracked),
-    tile("Revenue",rv.reported?"$"+rxN(rv.value):"—",rv.reported?rxN(rv.deals)+(rv.deals===1?" deal":" deals"):"Not reported yet",!rv.reported)
+    tile("Bookings & leads",c.leadsTracked?rxN(c.leads):"—",c.leadsTracked?(c.confirmed?rxN(c.confirmed)+" confirmed by client":"From AI visits"):"Not tracked yet",!c.leadsTracked),
+    tile("Revenue",rv.reported?"$"+rxN(rv.value):"—",rv.deals?rxN(rv.deals)+(rv.deals===1?" client won from AI":" clients won from AI")+(rv.reported?"":" · amount not reported yet"):"Not reported yet",!rv.reported&&!rv.deals,!!rv.deals)
   ]));
   var weeks=(c.weeks||[]);
   if(weeks.length){
@@ -675,7 +675,7 @@ function rxMore(c){
     body2.appendChild(rxSec("All visits and AI visits per week",note,[rxTable([{t:"Week"},{t:"All visits",n:1},{t:"AI visits",n:1},{t:"AI share",n:1}],rows)]))}
   /* visit to customer */
   function fb(v,t){return el("div",null,[el("b",{text:v}),el("span",{text:t})])}
-  body2.appendChild(rxSec("AI visit to customer",null,[el("div",{"class":"rx-funnel"},[fb(rxN(c.visits),"AI visits"),fb(c.leadsTracked?rxN(c.leads):"—","Bookings & leads"),fb(rv.reported?rxN(rv.deals):"—","Customers"),fb(rv.reported?"$"+rxN(rv.value):"—","Revenue")])]));
+  body2.appendChild(rxSec("AI visit to customer",null,[el("div",{"class":"rx-funnel"},[fb(rxN(c.visits),"AI visits"),fb(c.leadsTracked?rxN(c.leads):"—","Bookings & leads"),fb(rv.deals?rxN(rv.deals):"—","Customers"),fb(rv.reported?"$"+rxN(rv.value):"—","Revenue")])]));
   /* which AI tools */
   if(x.tracked){
     body2.appendChild(rxSec("Which AI tools sent visitors","Since "+rxD(x.since)+", counted visit by visit.",[rxTable([{t:"AI tool"},{t:"Visits",n:1},{t:"Bookings & leads",n:1}],(x.tools||[]).filter(function(r){return r.exact+r.matched+r.bookings>0}).map(function(r){return[r.tool,rxN(r.exact+r.matched),{t:rxN(r.bookings),c:r.bookings?"up":""}]}),"No visits from AI tools recorded yet.")]))
