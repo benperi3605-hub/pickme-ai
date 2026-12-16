@@ -250,7 +250,7 @@ function rxBlock(c,cardCls,title){
   out.push(el("div",{"class":"rx-tiles"},[
     tile("AI visits",rxN(c.visits),ft?rxN(ft.from)+" → "+rxN(ft.to)+"/wk · "+rxG(ft):"",false,ft&&ft.growth>0),
     tile("Bookings & leads",c.leadsTracked?rxN(c.leads):"—",c.leadsTracked?(c.confirmed?rxN(c.confirmed)+" confirmed by client":"From AI visits"):"Not tracked yet",!c.leadsTracked),
-    tile("Revenue",rv.reported?"$"+rxN(rv.value):"—",rv.deals?rxN(rv.deals)+(rv.deals===1?" client won from AI":" clients won from AI")+(rv.reported?"":" · amount not reported yet"):"Not reported yet",!rv.reported&&!rv.deals,!!rv.deals)
+    tile("Revenue",rv.reported?"$"+rxN(rv.value):"—",rv.deals?rxN(rv.deals)+(rv.deals===1?" client won from AI":" clients won from AI")+(rv.deals>(rv.priced||0)?" · "+(rv.priced?rxN(rv.deals-rv.priced)+(rv.deals-rv.priced===1?" amount":" amounts")+" not reported yet":"amount not reported yet"):""):"Not reported yet",!rv.reported&&!rv.deals,!!rv.deals)
   ]));
   var weeks=(c.weeks||[]);
   if(weeks.length){

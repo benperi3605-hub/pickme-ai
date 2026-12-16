@@ -165,7 +165,7 @@ function view(c){
   out.push(el("section",{"class":"tiles"},[
     tile("AI visits",n(c.visits),ft?n(ft.from)+" → "+n(ft.to)+"/wk · "+growth(ft):"",false,ft&&ft.growth>0),
     tile("Bookings & leads",c.leadsTracked?n(c.leads):"—",c.leadsTracked?(c.confirmed?n(c.confirmed)+" confirmed by client":"From AI visits"):"Not tracked yet",!c.leadsTracked),
-    tile("Revenue",rv.reported?"$"+n(rv.value):"—",rv.deals?n(rv.deals)+(rv.deals===1?" client won from AI":" clients won from AI")+(rv.reported?"":" · amount not reported yet"):"Not reported yet",!rv.reported&&!rv.deals,!!rv.deals)
+    tile("Revenue",rv.reported?"$"+n(rv.value):"—",rv.deals?n(rv.deals)+(rv.deals===1?" client won from AI":" clients won from AI")+(rv.deals>(rv.priced||0)?" · "+(rv.priced?n(rv.deals-rv.priced)+(rv.deals-rv.priced===1?" amount":" amounts")+" not reported yet":"amount not reported yet"):""):"Not reported yet",!rv.reported&&!rv.deals,!!rv.deals)
   ]));
 
   var bars=el("div",{"class":"bars"}),max=Math.max.apply(null,c.weeks.map(function(r){return r.total||0}).concat([1]));
