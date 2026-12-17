@@ -238,7 +238,7 @@ function show(data){var first=!S.shown;S.shown=true;S.clients=data.clients||[];$
 var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function rxD(s){var p=String(s).split("-");return MON[Number(p[1])-1]+" "+Number(p[2])}
 function rxWk(r){var a=String(r.a).split("-"),b=String(r.b).split("-");return a[1]===b[1]?MON[Number(a[1])-1]+" "+Number(a[2])+" – "+Number(b[2]):rxD(r.a)+" – "+rxD(r.b)}
-function rxN(x){return Number(x||0).toLocaleString("en-US")}
+function rxN(x){return Number(x||0).toLocaleString("en-US",{maximumFractionDigits:0})}
 function rxG(r){return r.growth===null||r.growth===undefined?"":(r.growth>0?"+":"")+rxN(r.growth)+"%"+(r.plus&&r.growth>0?"+":"")}
 function rxPeek(c){
   if(!c||!c.milestone_date)return "Not measured yet";
