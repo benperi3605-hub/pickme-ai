@@ -141,7 +141,7 @@ nav.views{max-width:1080px}.home{max-width:1080px}
 .appout{border:1px solid var(--line);background:#fff;color:var(--soft);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
 .rx-feed{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:12px}
 .rx-fnums{display:flex;flex-wrap:wrap;gap:28px;margin:8px 0 6px}.rx-fn b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.rx-fn span{font-size:13px;color:var(--soft)}
-.rx-fdet summary{cursor:pointer;font-weight:600;padding:6px 0;color:var(--accent)}.rx-fnote{font-size:12.5px;color:var(--soft);margin:8px 0 0}
+.rx-fdet summary{cursor:pointer;font-weight:600;padding:6px 0;color:var(--accent)}.rx-grps{display:flex;flex-direction:column;gap:6px;margin-top:6px}.rx-grp{border:1px solid var(--line);border-radius:10px;padding:0 12px}.rx-grp[open]{padding-bottom:10px}.rx-grp>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:14px minmax(80px,1fr) minmax(120px,1.4fr) auto minmax(80px,auto);gap:10px;align-items:center;padding:10px 0;font-size:14px}.rx-grp>summary::-webkit-details-marker{display:none}.rx-feed .rx-grp>summary::before{content:"▸"!important;display:block!important;color:var(--accent)}.rx-grp>summary .t{font-weight:600}.rx-grp>summary .s{color:var(--soft)}.rx-grp>summary .s.up{color:var(--ok);font-weight:600}.rx-grp>summary .n{text-align:right;font-variant-numeric:tabular-nums}.rx-grp>summary .v{font-weight:600}.rx-feed .rx-grp[open]>summary::before{content:"▾"!important}.rx-feed .rx-grp .rx-tbl th.n{text-align:right}.rx-gmiss{font-size:13px;color:var(--soft);margin:4px 0 0}@media(max-width:600px){.rx-grp>summary{grid-template-columns:14px 1fr auto}.rx-grp>summary .s{grid-column:2}.rx-grp>summary .n:not(.v){display:none}.rx-grp>summary .v{grid-column:3;grid-row:1}}.rx-fnote{font-size:12.5px;color:var(--soft);margin:8px 0 0}
 .rx-feed .rx-tbl{width:100%;border-collapse:collapse;font-size:14px}.rx-feed .rx-tbl th{text-align:left;font-size:12.5px;color:var(--soft);padding:7px 8px;border-bottom:1px solid var(--line)}.rx-feed .rx-tbl td{padding:7px 8px;border-bottom:1px solid var(--line)}.rx-feed .n{text-align:right}.rx-feed .up{color:var(--ok);font-weight:600}.rx-feed .rx-tw{overflow-x:auto}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -249,9 +249,21 @@ function rxFeedBox(c,N){/* leads and customers from the client's own records, wi
   var f=c.feed;if(!f)return null;
   var num=function(v,t){return el("div",{"class":"rx-fn"},[el("b",{text:v}),el("span",{text:t})])};
   var rows=(f.rows||[]).slice().sort(function(a,b){var o={Customer:0,Prospect:1,Suspect:2};return o[a.status]-o[b.status]||b.value-a.value});
-  var tb=el("tbody");rows.forEach(function(r){tb.appendChild(el("tr",null,[el("td",{text:r.name}),el("td",{"class":r.status==="Customer"?"up":"",text:r.status==="Customer"?"Customer (converted)":r.status}),el("td",{text:r.tool}),el("td",{"class":"n",text:N(r.count)}),el("td",{"class":"n",text:r.status==="Customer"?"$"+N(r.value)+(r.estimated?" (est.)":""):"—"})]))});
-  var th=el("tr");["Client or prospect","Status","AI tool","Accounts","Value"].forEach(function(t,i){th.appendChild(el("th",{"class":i>=3?"n":"",text:t}))});
-  var det=el("details",{"class":"rx-fdet"},[el("summary",{text:"See which prospects became customers ("+N(f.customers)+" customers, "+N(f.prospects)+" prospects)"}),el("div",{"class":"rx-tw"},[el("table",{"class":"rx-tbl"},[el("thead",null,[th]),tb])])]);
+  /* one dropdown per AI tool and status, each opening to the client names (2026-12-17) */
+  var lbl=function(s){return s==="Customer"?"Customers (converted)":s==="Prospect"?"Prospects":"Suspects"};
+  var vtx=function(r){return r.status==="Customer"?"$"+N(r.value)+(r.estimated?" (est.)":""):"—"};
+  var named=function(r){return r.name&&!/names? comes? with/i.test(r.name)};
+  var groups=[],gi={};rows.forEach(function(r){var k=r.status+"|"+r.tool;if(!(k in gi)){gi[k]=groups.length;groups.push({status:r.status,tool:r.tool,count:0,value:0,est:0,rows:[]})}var g=groups[gi[k]];g.count+=r.count||1;g.value+=r.value||0;g.est+=r.estimated?(r.count||1):0;g.rows.push(r)});
+  var list=el("div",{"class":"rx-grps"});
+  groups.forEach(function(g){
+    var nm=g.rows.filter(named),missing=g.rows.filter(function(r){return!named(r)}).reduce(function(x,r){return x+(r.count||1)},0);
+    var inner=[];
+    if(nm.length){var tb=el("tbody");nm.forEach(function(r){tb.appendChild(el("tr",null,[el("td",{text:r.name}),el("td",{"class":"n",text:N(r.count||1)}),el("td",{"class":"n",text:vtx(r)})]))});
+      var th=el("tr");["Name","Accounts","Value"].forEach(function(t,i){th.appendChild(el("th",{"class":i?"n":"",text:t}))});
+      inner.push(el("div",{"class":"rx-tw"},[el("table",{"class":"rx-tbl"},[el("thead",null,[th]),tb])]))}
+    if(missing)inner.push(el("p",{"class":"rx-gmiss",text:(nm.length?N(missing)+" more: names":"Names")+" show here once they are in the daily file from your records."}));
+    list.appendChild(el("details",{"class":"rx-grp"},[el("summary",null,[el("span",{"class":"t",text:g.tool}),el("span",{"class":"s"+(g.status==="Customer"?" up":""),text:lbl(g.status)}),el("span",{"class":"n",text:N(g.count)+(g.count===1?" account":" accounts")}),el("span",{"class":"n v",text:g.status==="Customer"?"$"+N(g.value)+(g.est?" (est.)":""):"—"})])].concat(inner)))});
+  var det=el("details",{"class":"rx-fdet"},[el("summary",{text:"See which prospects became customers ("+N(f.customers)+" customers, "+N(f.prospects)+" prospects)"}),el("p",{"class":"rx-gmiss",text:"Open a line to see the client names."}),list]);
   return el("div",{"class":"rx-feed"},[el("div",{"class":"rx-lab",text:"LEADS AND CUSTOMERS FROM AI · YOUR RECORDS"}),
     el("div",{"class":"rx-fnums"},[num(N(f.leads),"Total leads from AI"),num(N(f.customers),"Became customers"),num("$"+N(f.value),f.estimated?"Value ("+N(f.estimated)+" at est. $12,000)":"Active premium")]),det,
     el("p",{"class":"rx-fnote",text:"Leads = customers + prospects your system notes as coming from an AI tool. A customer with no amount counts as an estimated $12,000."+(f.loaded_on?" Updated "+f.loaded_on+".":"")})]);
