@@ -63,6 +63,10 @@ th.n,td.n{text-align:right}td.z{color:var(--faint)}td.s{font-weight:700}td.yes{c
 .foot{font-size:13px;color:var(--soft);margin:12px 0 0}
 .err{color:var(--bad)}
 @media(max-width:560px){.funnel{grid-template-columns:repeat(2,minmax(0,1fr))}.bars{grid-template-columns:minmax(90px,max-content) 1fr max-content max-content;font-size:13.5px}}
+.rx-feed{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:12px}
+.rx-fnums{display:flex;flex-wrap:wrap;gap:28px;margin:8px 0 6px}.rx-fn b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.rx-fn span{font-size:13px;color:var(--soft)}
+.rx-fdet summary{cursor:pointer;font-weight:600;padding:6px 0;color:var(--accent)}.rx-fnote{font-size:12.5px;color:var(--soft);margin:8px 0 0}
+.rx-feed .rx-tbl{width:100%;border-collapse:collapse;font-size:14px}.rx-feed .rx-tbl th{text-align:left;font-size:12.5px;color:var(--soft);padding:7px 8px;border-bottom:1px solid var(--line)}.rx-feed .rx-tbl td{padding:7px 8px;border-bottom:1px solid var(--line)}.rx-feed .n{text-align:right}.rx-feed .up{color:var(--ok);font-weight:600}.rx-feed .rx-tw{overflow-x:auto}
 </style>
 </head>
 <body data-slug="sp-agency" data-api="https://qlrcgpqwkwmglwrrvsqm.supabase.co/functions/v1/portal" data-data="https://script.google.com/macros/s/AKfycbzWpmdi52hbIq0VNg1_6y8Q4hhLxWyg5iTZW9VStdrFBZF0mCE25NoXYN5arqcRGSuzbg/exec">
@@ -98,6 +102,17 @@ var SLUG=document.body.dataset.slug, API=document.body.dataset.api, DATA=documen
 var TKEY=ADMIN?"pm-admin-token":"pm-portal-token-"+SLUG, S={token:null,clients:[],pick:0,generated:null};
 var $=function(id){return document.getElementById(id)};
 function el(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="text")e.textContent=attrs[k];else if(k==="class")e.className=attrs[k];else e.setAttribute(k,attrs[k])}(kids||[]).forEach(function(c){if(c)e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
+function rxFeedBox(c,N){/* leads and customers from the client's own records, with the list (2026-12-17) */
+  var f=c.feed;if(!f)return null;
+  var num=function(v,t){return el("div",{"class":"rx-fn"},[el("b",{text:v}),el("span",{text:t})])};
+  var rows=(f.rows||[]).slice().sort(function(a,b){var o={Customer:0,Prospect:1,Suspect:2};return o[a.status]-o[b.status]||b.value-a.value});
+  var tb=el("tbody");rows.forEach(function(r){tb.appendChild(el("tr",null,[el("td",{text:r.name}),el("td",{"class":r.status==="Customer"?"up":"",text:r.status==="Customer"?"Customer (converted)":r.status}),el("td",{text:r.tool}),el("td",{"class":"n",text:N(r.count)}),el("td",{"class":"n",text:r.status==="Customer"?"$"+N(r.value)+(r.estimated?" (est.)":""):"—"})]))});
+  var th=el("tr");["Client or prospect","Status","AI tool","Accounts","Value"].forEach(function(t,i){th.appendChild(el("th",{"class":i>=3?"n":"",text:t}))});
+  var det=el("details",{"class":"rx-fdet"},[el("summary",{text:"See which prospects became customers ("+N(f.customers)+" customers, "+N(f.prospects)+" prospects)"}),el("div",{"class":"rx-tw"},[el("table",{"class":"rx-tbl"},[el("thead",null,[th]),tb])])]);
+  return el("div",{"class":"rx-feed"},[el("div",{"class":"rx-lab",text:"LEADS AND CUSTOMERS FROM AI · YOUR RECORDS"}),
+    el("div",{"class":"rx-fnums"},[num(N(f.leads),"Total leads from AI"),num(N(f.customers),"Became customers"),num("$"+N(f.value),f.estimated?"Value ("+N(f.estimated)+" at est. $12,000)":"Active premium")]),det,
+    el("p",{"class":"rx-fnote",text:"Leads = customers + prospects your system notes as coming from an AI tool. A customer with no amount counts as an estimated $12,000."+(f.loaded_on?" Updated "+f.loaded_on+".":"")})]);
+}
 function sget(k){try{return window.sessionStorage.getItem(k)}catch(e){return null}}
 function sset(k,v){try{v===null?window.sessionStorage.removeItem(k):window.sessionStorage.setItem(k,v)}catch(e){}}
 function api(body){if(!ADMIN)body.slug=SLUG;return fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return{status:r.status,body:j}},function(){return{status:r.status,body:{}}})})}
@@ -164,9 +179,10 @@ function view(c){
   var rv=c.revenue||{},ft=(function(){var b=null,l=null;(c.weeks||[]).forEach(function(r){if(r.baseline)b=r;else if(!r.partial&&r.growth!==null&&r.growth!==undefined)l=r});return b&&l?{from:b.total||0,to:l.total||0,growth:l.growth,plus:l.plus}:null})();
   out.push(el("section",{"class":"tiles"},[
     tile("AI visits",n(c.visits),ft?n(ft.from)+" → "+n(ft.to)+"/wk · "+growth(ft):"",false,ft&&ft.growth>0),
-    tile("Bookings & leads",c.leadsTracked?n(c.leads):"—",c.leadsTracked?(c.confirmed?n(c.confirmed)+" confirmed by client":"From AI visits"):"Not tracked yet",!c.leadsTracked),
-    tile("Revenue",rv.reported?"$"+n(rv.value):"—",rv.deals?n(rv.deals)+(rv.deals===1?" client won from AI":" clients won from AI")+(rv.deals>(rv.priced||0)?" · "+(rv.priced?n(rv.deals-rv.priced)+(rv.deals-rv.priced===1?" amount":" amounts")+" not reported yet":"amount not reported yet"):""):"Not reported yet",!rv.reported&&!rv.deals,!!rv.deals)
+    tile("Bookings & leads",c.leadsTracked?n(c.leads):"—",c.leadsTracked?(c.feed?n(c.feed.customers)+" customers + "+n(c.feed.prospects)+" prospects · your records":c.confirmed?n(c.confirmed)+" confirmed by client":"From AI visits"):"Not tracked yet",!c.leadsTracked),
+    tile("Revenue",rv.reported?"$"+n(rv.value):"—",c.feed?n(c.feed.customers)+" customers from AI"+(c.feed.estimated?" · "+n(c.feed.estimated)+" at est. $12,000":"")+" · active premium":rv.deals?n(rv.deals)+(rv.deals===1?" client won from AI":" clients won from AI")+(rv.deals>(rv.priced||0)?" · "+(rv.priced?n(rv.deals-rv.priced)+(rv.deals-rv.priced===1?" amount":" amounts")+" not reported yet":"amount not reported yet"):""):"Not reported yet",!rv.reported&&!rv.deals,!!rv.deals)
   ]));
+  var fb=rxFeedBox(c,n);if(fb)out.push(fb);
 
   var bars=el("div",{"class":"bars"}),max=Math.max.apply(null,c.weeks.map(function(r){return r.total||0}).concat([1]));
   c.weeks.forEach(function(r){

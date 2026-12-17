@@ -260,6 +260,10 @@ nav.views{max-width:920px;margin:0 auto;padding:0 18px 10px;display:flex;gap:8px
 .rx-funnel>div{border:1px solid var(--line);border-radius:12px;padding:10px 6px;background:#fff}.rx-funnel b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.rx-funnel span{font-size:12.5px;color:var(--soft)}
 .rx-defs{margin-top:18px}.rx-defs summary{cursor:pointer;color:var(--soft);font-size:13.5px}.rx-defs p{font-size:13px;color:var(--soft)}
 @media(max-width:640px){.rx-funnel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rx-feed{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:12px}
+.rx-fnums{display:flex;flex-wrap:wrap;gap:28px;margin:8px 0 6px}.rx-fn b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.rx-fn span{font-size:13px;color:var(--soft)}
+.rx-fdet summary{cursor:pointer;font-weight:600;padding:6px 0;color:var(--accent)}.rx-fnote{font-size:12.5px;color:var(--soft);margin:8px 0 0}
+.rx-feed .rx-tbl{width:100%;border-collapse:collapse;font-size:14px}.rx-feed .rx-tbl th{text-align:left;font-size:12.5px;color:var(--soft);padding:7px 8px;border-bottom:1px solid var(--line)}.rx-feed .rx-tbl td{padding:7px 8px;border-bottom:1px solid var(--line)}.rx-feed .n{text-align:right}.rx-feed .up{color:var(--ok);font-weight:600}.rx-feed .rx-tw{overflow-x:auto}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
@@ -612,6 +616,17 @@ function rxPeek(c){
   return rxN(c.visits)+(c.visits===1?" visit":" visits")+" from AI since "+rxD(c.milestone_date)+(c.leadsTracked?" · "+rxN(c.leads)+(c.leads===1?" booking or lead":" bookings or leads"):"");
 }
 function rxWhen(s){var m=String(s||"").match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);if(!m)return String(s||"");var h=Number(m[4]),ap=h<12?"AM":"PM";h=h%12||12;return MON[Number(m[2])-1]+" "+Number(m[3])+", "+h+":"+m[5]+" "+ap}
+function rxFeedBox(c,N){/* leads and customers from the client's own records, with the list (2026-12-17) */
+  var f=c.feed;if(!f)return null;
+  var num=function(v,t){return el("div",{"class":"rx-fn"},[el("b",{text:v}),el("span",{text:t})])};
+  var rows=(f.rows||[]).slice().sort(function(a,b){var o={Customer:0,Prospect:1,Suspect:2};return o[a.status]-o[b.status]||b.value-a.value});
+  var tb=el("tbody");rows.forEach(function(r){tb.appendChild(el("tr",null,[el("td",{text:r.name}),el("td",{"class":r.status==="Customer"?"up":"",text:r.status==="Customer"?"Customer (converted)":r.status}),el("td",{text:r.tool}),el("td",{"class":"n",text:N(r.count)}),el("td",{"class":"n",text:r.status==="Customer"?"$"+N(r.value)+(r.estimated?" (est.)":""):"—"})]))});
+  var th=el("tr");["Client or prospect","Status","AI tool","Accounts","Value"].forEach(function(t,i){th.appendChild(el("th",{"class":i>=3?"n":"",text:t}))});
+  var det=el("details",{"class":"rx-fdet"},[el("summary",{text:"See which prospects became customers ("+N(f.customers)+" customers, "+N(f.prospects)+" prospects)"}),el("div",{"class":"rx-tw"},[el("table",{"class":"rx-tbl"},[el("thead",null,[th]),tb])])]);
+  return el("div",{"class":"rx-feed"},[el("div",{"class":"rx-lab",text:"LEADS AND CUSTOMERS FROM AI · YOUR RECORDS"}),
+    el("div",{"class":"rx-fnums"},[num(N(f.leads),"Total leads from AI"),num(N(f.customers),"Became customers"),num("$"+N(f.value),f.estimated?"Value ("+N(f.estimated)+" at est. $12,000)":"Active premium")]),det,
+    el("p",{"class":"rx-fnote",text:"Leads = customers + prospects your system notes as coming from an AI tool. A customer with no amount counts as an estimated $12,000."+(f.loaded_on?" Updated "+f.loaded_on+".":"")})]);
+}
 function rxBlock(c,cardCls,title){
   var out=[];
   if(!c.milestone_date){out.push(el("section",{"class":cardCls},[el("h2",{"class":"rx-h",text:title||c.name}),el("p",{"class":"rx-sub",text:"Starts counting at launch."})]));return out}
@@ -620,9 +635,10 @@ function rxBlock(c,cardCls,title){
   var rv=c.revenue||{},ft=(typeof rxFromTo==="function")?rxFromTo(c):null;
   out.push(el("div",{"class":"rx-tiles"},[
     tile("AI visits",rxN(c.visits),ft?rxN(ft.from)+" → "+rxN(ft.to)+"/wk · "+rxG(ft):"",false,ft&&ft.growth>0),
-    tile("Bookings & leads",c.leadsTracked?rxN(c.leads):"—",c.leadsTracked?(c.confirmed?rxN(c.confirmed)+" confirmed by client":"From AI visits"):"Not tracked yet",!c.leadsTracked),
-    tile("Revenue",rv.reported?"$"+rxN(rv.value):"—",rv.deals?rxN(rv.deals)+(rv.deals===1?" client won from AI":" clients won from AI")+(rv.deals>(rv.priced||0)?" · "+(rv.priced?rxN(rv.deals-rv.priced)+(rv.deals-rv.priced===1?" amount":" amounts")+" not reported yet":"amount not reported yet"):""):"Not reported yet",!rv.reported&&!rv.deals,!!rv.deals)
+    tile("Bookings & leads",c.leadsTracked?rxN(c.leads):"—",c.leadsTracked?(c.feed?rxN(c.feed.customers)+" customers + "+rxN(c.feed.prospects)+" prospects · your records":c.confirmed?rxN(c.confirmed)+" confirmed by client":"From AI visits"):"Not tracked yet",!c.leadsTracked),
+    tile("Revenue",rv.reported?"$"+rxN(rv.value):"—",c.feed?rxN(c.feed.customers)+" customers from AI"+(c.feed.estimated?" · "+rxN(c.feed.estimated)+" at est. $12,000":"")+" · active premium":rv.deals?rxN(rv.deals)+(rv.deals===1?" client won from AI":" clients won from AI")+(rv.deals>(rv.priced||0)?" · "+(rv.priced?rxN(rv.deals-rv.priced)+(rv.deals-rv.priced===1?" amount":" amounts")+" not reported yet":"amount not reported yet"):""):"Not reported yet",!rv.reported&&!rv.deals,!!rv.deals)
   ]));
+  var fb=rxFeedBox(c,rxN);if(fb)out.push(fb);
   var weeks=(c.weeks||[]);
   if(weeks.length){
     var bars=el("div",{"class":"rx-bars"}),max=Math.max.apply(null,weeks.map(function(r){return r.total||0}).concat([1]));
