@@ -335,11 +335,14 @@ function stamp(){$("upd").textContent="Live. Last checked "+when(new Date().toIS
 /* ---------- render ---------- */
 var R={
  checks:function(sec,box){
+  var outer=box;if(sec.collapse){var nd=0;sec.groups.forEach(function(g){nd+=g.rows.length});
+    var dd=el("details",{"class":"how","data-k":"menu."+sec.id},[el("summary",{text:(sec.collapse===true?"Show the menu":sec.collapse)+" ("+nd+" dishes)"})]);
+    var inner=el("div",{style:"padding:0 14px 10px"});dd.appendChild(inner);box.appendChild(dd);box=inner}
   sec.groups.forEach(function(g){box.appendChild(el("h3",{"class":"grp",text:g.name}));
     g.rows.forEach(function(r){var chips=el("div",{"class":"chips"});sec.columns.forEach(function(c){chips.appendChild(toggle(sec.id+"."+r.id+"."+c.id,c.label,"chip"))});
       var name=el("div",{"class":"name",text:r.label});if(r.meta)name.appendChild(el("small",{text:r.meta}));box.appendChild(el("div",{"class":"row"},[name,chips]))})});
   if(sec.confirm){var keys=[];sec.groups.forEach(function(g){g.rows.forEach(function(r){sec.columns.forEach(function(c){keys.push(sec.id+"."+r.id+"."+c.id)})})});
-    box.appendChild(el("div",{"class":"row"},[el("div",{"class":"name",text:"Finished?"}),toggle(sec.id+"."+sec.confirm.id,sec.confirm.label)]));box.appendChild(byline(keys.concat([sec.id+"."+sec.confirm.id])))}
+    outer.appendChild(el("div",{"class":"row"},[el("div",{"class":"name",text:"Finished?"}),toggle(sec.id+"."+sec.confirm.id,sec.confirm.label)]));outer.appendChild(byline(keys.concat([sec.id+"."+sec.confirm.id])))}
  },
  questions:function(sec,box){
   sec.items.forEach(function(q){var k=sec.id+"."+q.id;var it=el("div",{"class":"item"},[el("div",{"class":"itemhead"},[el("div",null,[el("h4",{text:q.q}),el("p",{"class":"sub",text:q.why})]),seg(k,q.options)])]);
