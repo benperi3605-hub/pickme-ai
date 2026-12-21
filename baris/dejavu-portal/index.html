@@ -346,6 +346,24 @@ var R={
     if(q.note){var n=el("div",{"class":"note"},[text(k+".note","Add a note (optional)")]);it.appendChild(n)}it.appendChild(byline([k,k+".note"]));box.appendChild(it)});
  },
  profiles:function(sec,box){
+  if(sec.compact){/* one scannable list: profile, role, tick (Ben 2026-12-21) */
+    var keys=[];
+    sec.items.forEach(function(p){var k=sec.id+"."+p.id+".access";keys.push(k);
+      var name=el("div",{"class":"name",text:p.name});if(p.role)name.appendChild(el("small",{text:p.role}));
+      box.appendChild(el("div",{"class":"row"},[name,toggle(k,sec.check||"Done")]));
+      if(p.steps&&p.steps.length){var ol=el("ol",{"class":"td-steps"});p.steps.forEach(function(s){var acts=el("div",{"class":"acts"});
+        if(s.link)acts.appendChild(el("a",{"class":"btn ghost",href:s.link,target:"_blank",rel:"noopener",text:s.linkText||"Open"}));
+        if(s.copy)acts.appendChild(copyBtn(function(){return s.copy}));
+        var tx=el("div",{"class":"tx",text:s.t});if(s.copy)tx.appendChild(el("div",null,[el("code",{text:s.copy})]));
+        ol.appendChild(el("li",null,[el("div",null,[tx,(s.link||s.copy)?acts:null])]))});
+        box.appendChild(el("details",{"class":"how","data-k":"how."+p.id},[el("summary",{text:"Show the exact steps ("+p.steps.length+")"+(p.stepsTime?" · "+p.stepsTime:"")}),p.stepsNote?el("p",{"class":"sub",text:p.stepsNote}):null,ol]))}
+    });
+    box.appendChild(el("div",{"class":"note"},[text(sec.id+".note","Not claimed, or someone else manages one? Tell Ben here (optional)")]));
+    box.appendChild(byline(keys.concat([sec.id+".note"])));
+    if(sec.details){var dl3=el("dl",{"class":"kv"});sec.details.forEach(function(d){dl3.appendChild(el("dt",{text:d[0]}));dl3.appendChild(el("dd",{text:d[1]}))});
+      box.appendChild(el("details",null,[el("summary",{text:sec.detailsTitle||"Details"}),el("p",{"class":"sub",text:sec.detailsNote||""}),dl3]))}
+    return;
+  }
   sec.items.forEach(function(p){var k=sec.id+"."+p.id+".access";
     var dl=el("dl",{"class":"kv"},[el("dt",{text:"Today"}),el("dd",{text:p.wrong}),el("dt",{text:"Ben changes it to"}),el("dd",{text:p.fix}),el("dt",{text:"Needed from your team"}),el("dd",{text:p.need})]);
     var how=null;if(p.steps&&p.steps.length){var ol=el("ol",{"class":"td-steps"});p.steps.forEach(function(s){var acts=el("div",{"class":"acts"});
