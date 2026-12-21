@@ -185,7 +185,7 @@ details.how{margin-top:14px;border:1.5px solid var(--accent);border-radius:12px;
   <form class="lockcard" id="lockform" autocomplete="off">
     <div class="mark"><span class="dot"></span>PickMe AI</div>
     <h1>Client portal</h1>
-    <p>Enter the passcode Ben gave you.</p>
+    <p>Enter the passcode PickMe AI gave you.</p>
     <input class="field" id="pass" type="password" placeholder="Passcode" aria-label="Passcode" autocapitalize="off" autocomplete="off" spellcheck="false">
     <button class="primary" id="unlock" type="submit">Open portal</button>
     <div id="lockmsg" role="alert"></div>
@@ -202,7 +202,7 @@ details.how{margin-top:14px;border:1.5px solid var(--accent);border-radius:12px;
     <div class="hero">
       <h1 id="h1"></h1><p id="intro"></p>
       <div class="meta"><span id="count"></span><div class="track" aria-hidden="true"><span id="bar"></span></div></div>
-      <div class="who"><label for="who">Your name</label><input id="who" maxlength="60" placeholder="So Ben knows who answered"></div>
+      <div class="who"><label for="who">Your name</label><input id="who" maxlength="60" placeholder="So PickMe AI knows who answered"></div>
     </div>
     <div id="sections"></div>
   </main>
@@ -238,7 +238,7 @@ $("lockform").addEventListener("submit",function(ev){
     b.disabled=false;b.textContent="Open portal";
     if(r.status===200&&r.body.token){$("pass").value="";S.token=r.body.token;sset(TKEY,S.token);boot(r.body)}
     else if(r.status===429){$("lockmsg").textContent="Too many tries. Wait "+(r.body.retryMinutes||15)+" minutes and try again."}
-    else if(r.status===401){$("lockmsg").textContent="That passcode is not right. Check with Ben."}
+    else if(r.status===401){$("lockmsg").textContent="That passcode is not right. Check with PickMe AI."}
     else{$("lockmsg").textContent="Could not open the portal. Try again in a moment."}
   },function(){b.disabled=false;b.textContent="Open portal";$("lockmsg").textContent="No connection. Check your internet and try again."});
 });
@@ -358,14 +358,14 @@ var R={
         ol.appendChild(el("li",null,[el("div",null,[tx,(s.link||s.copy)?acts:null])]))});
         box.appendChild(el("details",{"class":"how","data-k":"how."+p.id},[el("summary",{text:"Show the exact steps ("+p.steps.length+")"+(p.stepsTime?" · "+p.stepsTime:"")}),p.stepsNote?el("p",{"class":"sub",text:p.stepsNote}):null,ol]))}
     });
-    box.appendChild(el("div",{"class":"note"},[text(sec.id+".note","Not claimed, or someone else manages one? Tell Ben here (optional)")]));
+    box.appendChild(el("div",{"class":"note"},[text(sec.id+".note","Not claimed, or someone else manages one? Tell PickMe AI here (optional)")]));
     box.appendChild(byline(keys.concat([sec.id+".note"])));
     if(sec.details){var dl3=el("dl",{"class":"kv"});sec.details.forEach(function(d){dl3.appendChild(el("dt",{text:d[0]}));dl3.appendChild(el("dd",{text:d[1]}))});
       box.appendChild(el("details",null,[el("summary",{text:sec.detailsTitle||"Details"}),el("p",{"class":"sub",text:sec.detailsNote||""}),dl3]))}
     return;
   }
   sec.items.forEach(function(p){var k=sec.id+"."+p.id+".access";
-    var dl=el("dl",{"class":"kv"},[el("dt",{text:"Today"}),el("dd",{text:p.wrong}),el("dt",{text:"Ben changes it to"}),el("dd",{text:p.fix}),el("dt",{text:"Needed from your team"}),el("dd",{text:p.need})]);
+    var dl=el("dl",{"class":"kv"},[el("dt",{text:"Today"}),el("dd",{text:p.wrong}),el("dt",{text:"PickMe AI changes it to"}),el("dd",{text:p.fix}),el("dt",{text:"Needed from your team"}),el("dd",{text:p.need})]);
     var how=null;if(p.steps&&p.steps.length){var ol=el("ol",{"class":"td-steps"});p.steps.forEach(function(s){var acts=el("div",{"class":"acts"});
       if(s.link)acts.appendChild(el("a",{"class":"btn ghost",href:s.link,target:"_blank",rel:"noopener",text:s.linkText||"Open"}));
       if(s.copy)acts.appendChild(copyBtn(function(){return s.copy}));
@@ -387,12 +387,12 @@ var R={
     var list=sec.items.filter(function(a){return !isSent(a)&&band.test(a)});if(!list.length)return;shown+=list.length;
     box.appendChild(el("h3",{"class":"band",text:band.title}));
     list.forEach(function(a){var k=sec.id+"."+a.id+".approved";var st=el("span",{"class":"status"});bind(function(){var ok=S.answers[k]===true;st.textContent=ok?"Approved. It goes out the next morning.":"Waiting for approval";st.className="status"+(ok?" ok":"")});
-      var it=el("div",{"class":"item"},[el("div",{"class":"itemhead"},[el("div",null,[el("h4",{text:a.site}),el("p",{"class":"sub",text:a.why}),el("p",{"class":"sub",text:"Ben asks them to: "+a.ask})]),st]),
+      var it=el("div",{"class":"item"},[el("div",{"class":"itemhead"},[el("div",null,[el("h4",{text:a.site}),el("p",{"class":"sub",text:a.why}),el("p",{"class":"sub",text:"PickMe AI asks them to: "+a.ask})]),st]),
         el("details",null,[el("summary",{text:"Read the email"}),el("p",{"class":"sub",text:"Subject: "+a.subject}),el("pre",{"class":"mail",text:a.email})])]);
       if(a.contact)it.appendChild(el("div",{"class":"note"},[text(sec.id+"."+a.id+".contact","Know someone there? Name or email (optional)")]));
       it.appendChild(el("div",{"class":"row"},[el("div",{"class":"name",text:"OK to send?"}),toggle(k,"Approve")]));it.appendChild(byline([k,sec.id+"."+a.id+".contact"]));box.appendChild(it)});
   });
-  if(!shown)box.appendChild(el("div",{"class":"empty",text:"Nothing waiting on you. Ben adds new outreach here each week."}));
+  if(!shown)box.appendChild(el("div",{"class":"empty",text:"Nothing waiting on you. PickMe AI adds new outreach here each week."}));
  },
  tracker:function(sec,box){
   var cur=S.content.currentWeek,weeks=sec.weeks||{},biz=S.content.business||"you";
@@ -432,7 +432,7 @@ var R={
         if(a.email){var v=el("button",{type:"button","class":"btn sm",text:"Read email"});var pre=el("pre",{"class":"mail"+(keep["m."+a.id]?"":" hidden"),"data-k":"m."+a.id,text:(a.subject?"Subject: "+a.subject+"\n\n":"")+a.email});
           if(keep["m."+a.id])v.textContent="Hide email";v.addEventListener("click",function(){pre.classList.toggle("hidden");v.textContent=pre.classList.contains("hidden")?"Read email":"Hide email"});acts.appendChild(v)}
         var on=S.answers[k]===true,ok=el("button",{type:"button","class":"btn sm dark","aria-pressed":on?"true":"false",text:on?"Approved ✓":"Approve"});
-        ok.addEventListener("click",function(){var v=!(S.answers[k]===true);put(k,v);if(v)toast("Approved. Ben sends it.",function(){put(k,false)})});acts.appendChild(ok);if(!on)acts.appendChild(nopeBtn(sec.id+"."+a.id,a.site));
+        ok.addEventListener("click",function(){var v=!(S.answers[k]===true);put(k,v);if(v)toast("Approved. PickMe AI sends it.",function(){put(k,false)})});acts.appendChild(ok);if(!on)acts.appendChild(nopeBtn(sec.id+"."+a.id,a.site));
         var card=el("div",{"class":"okcard"},[t,acts]);okwrap.appendChild(card);if(a.email)okwrap.appendChild(pre)})}
     var shown=items.filter(function(a){var s=stage(a);return filter?s===filter:true});
     if(!filter)shown=shown.filter(function(a){return oks.indexOf(a)<0});
@@ -443,7 +443,7 @@ var R={
     if(ws.length){listwrap.appendChild(el("h3",{"class":"band",text:"Earlier weeks"}));
       ws.forEach(function(w){var l2=el("div",{"class":"list"});old.filter(function(a){return a.week===w}).forEach(function(a){l2.appendChild(row(a))});
         var wd=el("details",{"class":"wk","data-k":"w."+w},[el("summary",{text:(weeks[w]?weeks[w].replace(/^week of /i,"Week of "):w)+" ("+l2.children.length+")"}),l2]);if(keep["w."+w])wd.open=true;listwrap.appendChild(wd)})}
-    if(!now.length&&!ws.length&&!oks.length)listwrap.appendChild(el("div",{"class":"empty",text:filter?"Nothing here right now.":"Ben adds this week's sites here."}));
+    if(!now.length&&!ws.length&&!oks.length)listwrap.appendChild(el("div",{"class":"empty",text:filter?"Nothing here right now.":"PickMe AI adds this week's sites here."}));
     var nl=nopeList(all.filter(function(a){return no(sec.id+"."+a.id)}).map(function(a){return{base:sec.id+"."+a.id,label:a.site}}));if(nl)listwrap.appendChild(nl);
   }
   draw();binders.push(function(){draw()});
@@ -474,7 +474,7 @@ var R={
 R.todo=function(sec,box){
   var open=sec.items.filter(function(i){return i.status!=="done"}),fin=sec.items.filter(function(i){return i.status==="done"});
   function card(i){var k=sec.id+"."+i.id+".done",ben=i.status==="waiting";
-    var meta=el("div",{"class":"td-meta"},[el("span",{text:i.who==="Ben"?"Ben does it":"You do it"}),i.time?el("span",{text:i.time}):null,ben?el("span",{"class":"ben",text:i.waiting||"Ben's turn"}):null]);
+    var meta=el("div",{"class":"td-meta"},[el("span",{text:i.who==="Ben"?"PickMe AI does it":"You do it"}),i.time?el("span",{text:i.time}):null,ben?el("span",{"class":"ben",text:i.waiting||"PickMe AI's turn"}):null]);
     var ol=el("ol",{"class":"td-steps"});(i.steps||[]).forEach(function(s){var acts=el("div",{"class":"acts"});
       if(s.link)acts.appendChild(el("a",{"class":"btn ghost",href:s.link,target:"_blank",rel:"noopener",text:s.linkText||"Open"}));
       if(s.copy)acts.appendChild(copyBtn(function(){return s.copy}));
@@ -483,7 +483,7 @@ R.todo=function(sec,box){
     var foot=el("div",{"class":"td-foot"});if(!ben&&i.status!=="done")foot.appendChild(toggle(k,"Done","btn dark"));
     var dd=el("details",{"class":"td-dd"},[el("summary",{text:"Show steps ("+(i.steps||[]).length+")"}),ol,i.next?el("p",{"class":"td-next",text:"Then: "+i.next}):null]);
     var c=el("div",{"class":"td-card"+(ben?" wait":"")},[el("h4",{text:i.t}),el("p",{"class":"sub",text:i.why}),meta,dd,foot]);
-    if(!ben&&i.status!=="done"){dd.appendChild(el("div",{"class":"note"},[text(sec.id+"."+i.id+".note","Stuck? Tell Ben here (optional)")]));c.appendChild(byline([k,sec.id+"."+i.id+".note"]))}
+    if(!ben&&i.status!=="done"){dd.appendChild(el("div",{"class":"note"},[text(sec.id+"."+i.id+".note","Stuck? Tell PickMe AI here (optional)")]));c.appendChild(byline([k,sec.id+"."+i.id+".note"]))}
     return c}
   open.forEach(function(i){box.appendChild(card(i))});
   if(fin.length){var d=el("details",{"class":"wk"},[el("summary",{text:"Done ("+fin.length+")"})]);fin.forEach(function(i){d.appendChild(el("p",{"class":"sub",text:"✓ "+i.t+(i.doneNote?" — "+i.doneNote:"")}))});box.appendChild(d)}
@@ -518,7 +518,7 @@ function spy(){
 function goTo(id){var s=$("s-"+id);if(!s)return;var y=s.getBoundingClientRect().top+window.pageYOffset-(document.querySelector("header.top").offsetHeight+14);
   var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:Math.max(0,y),behavior:calm?"auto":"smooth"})}
 function boot(data){
-  if(!data.content){$("lockmsg").textContent="This portal is not set up yet. Tell Ben.";return}
+  if(!data.content){$("lockmsg").textContent="This portal is not set up yet. Tell PickMe AI.";return}
   S.content=data.content;S.answers=data.answers||{};S.meta=data.meta||{};S.pending={};
   $("who").value=lget(WKEY)||"";$("lock").classList.add("hidden");$("app").classList.remove("hidden");render();stamp();window.scrollTo(0,0);
 }
