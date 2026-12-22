@@ -667,6 +667,68 @@ function rxBlock(c,cardCls,title){
   return out;
 }
 
+/* ---------- Skip's Squire bookings (2026-12-22): same numbers as the PickMe dashboard; refreshed by the Monday Squire task ---------- */
+function pmSquire(c,k){/* k: {card,h2,sub,bars,b,v,g,foot,up} class names of this page */
+  var q=c&&c.squire;if(!q||q.error||!(q.weeks||[]).length)return[];
+  var MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function D(s){var p=String(s).split("-");return MO[Number(p[1])-1]+" "+Number(p[2])}
+  function W(r){var a=String(r.a).split("-"),b=String(r.b).split("-");return a[1]===b[1]?D(r.a)+" – "+Number(b[2]):D(r.a)+" – "+D(r.b)}
+  function N(x){return Number(x||0).toLocaleString("en-US",{maximumFractionDigits:0})}
+  function E(t,a,kids){var e=document.createElement(t);for(var x in a||{}){if(x==="text")e.textContent=a[x];else if(x==="class")e.className=a[x];else e.setAttribute(x,a[x])}(kids||[]).forEach(function(n){if(n)e.appendChild(n)});return e}
+  function S(t,a,txt){var e=document.createElementNS("http://www.w3.org/2000/svg",t);for(var x in a)e.setAttribute(x,a[x]);if(txt!==undefined)e.textContent=txt;return e}
+  var out=[],since=q.weeks.filter(function(r){return!r.before&&!(r.partial&&!r.total)});
+  /* 1. bars: before-update average, then each week since with growth */
+  var bars=E("div",{"class":k.bars}),rows=[];
+  if(q.baseline!==null&&q.baseline!==undefined)rows.push({lab:"Before update (avg)",v:q.baseline,gray:1,g:"start"});
+  since.forEach(function(r){rows.push({lab:W(r)+(r.partial?" (so far)":""),v:r.total,part:r.partial,g:r.partial?"so far":(r.growth>0?"+":"")+N(r.growth)+"%",up:!r.partial&&r.growth>0})});
+  var max=Math.max.apply(null,rows.map(function(r){return r.v||0}).concat([1]));
+  rows.forEach(function(r){var bar=E("div",{"class":k.b+(r.gray?" gray":"")+(r.part?" part":"")});bar.style.width=Math.max(1,Math.round((r.v||0)/max*100))+"%";
+    bars.appendChild(E("div",{text:r.lab}));bars.appendChild(E("div",null,[bar]));bars.appendChild(E("div",{"class":k.v,text:N(r.v)}));bars.appendChild(E("div",{"class":k.g+(r.up?" up":""),text:r.g}))});
+  /* 2. line: every full week since Aug 28, dashed gray before the update */
+  var pts=q.weeks.filter(function(r){return!r.partial}),line=null;
+  if(pts.length>=2){
+    var Wd=640,H=200,t=22,bt=24,l=18,rr=18,mx=Math.max.apply(null,pts.map(function(p){return p.total}))*1.15||1;
+    var x=function(i){return l+i*(Wd-l-rr)/(pts.length-1)},y=function(v){return H-bt-(v/mx)*(H-bt-t)};
+    var svg=S("svg",{viewBox:"0 0 "+Wd+" "+H,width:"100%",role:"img","aria-label":"Bookings per week: "+pts.map(function(p){return D(p.a)+" "+p.total}).join(", ")});
+    svg.appendChild(S("line",{x1:0,x2:Wd,y1:H-bt,y2:H-bt,stroke:"#E3E6EC"}));
+    var fi=-1;pts.forEach(function(p,i){if(fi<0&&!p.before)fi=i});
+    if(fi>0){var lx=(x(fi-1)+x(fi))/2;svg.appendChild(S("line",{x1:lx,x2:lx,y1:10,y2:H-bt,stroke:"#9CA3AF","stroke-dasharray":"4 4"}));svg.appendChild(S("text",{x:lx+5,y:11,"font-size":"11",fill:"#4A5468"},"Schema update"))}
+    function path(a,b){var d="";for(var i=a;i<=b;i++)d+=(i===a?"M":"L")+x(i).toFixed(1)+","+y(pts[i].total).toFixed(1);return d}
+    var lastPre=fi<0?pts.length-1:fi-1;
+    if(lastPre>0)svg.appendChild(S("path",{d:path(0,lastPre),fill:"none",stroke:"#9CA3AF","stroke-width":"2.5","stroke-dasharray":"5 4"}));
+    if(fi>=0)svg.appendChild(S("path",{d:path(Math.max(0,fi-1),pts.length-1),fill:"none",stroke:"#0F766E","stroke-width":"2.5"}));
+    var every=pts.length>10?2:1;
+    pts.forEach(function(p,i){svg.appendChild(S("circle",{cx:x(i),cy:y(p.total),r:3.5,fill:p.before?"#9CA3AF":"#0F766E"}));
+      if(!p.before||i%every===0)svg.appendChild(S("text",{x:x(i),y:y(p.total)-8,"text-anchor":"middle","font-size":"11",fill:"#0B1324"},N(p.total)));
+      if(i%every===0||i===pts.length-1)svg.appendChild(S("text",{x:x(i),y:H-6,"text-anchor":"middle","font-size":"11",fill:"#4A5468"},D(p.a)))});
+    line=E("div",{style:"margin-top:16px"},[E("div",{style:"font-weight:600;font-size:14.5px",text:"Bookings per week, before and after the update"}),svg]);
+  }
+  out.push(E("section",{"class":k.card},[E("h2",{"class":k.h2,text:"Bookings per week since the schema update"}),
+    E("p",{"class":k.sub,text:"All bookings across your three shops, by the week they were made. Growth is vs. the average week before the update"+(q.baseline?" ("+N(q.baseline)+" a week, Aug 28 – Nov 19).":".")}),bars,line,
+    E("p",{"class":k.foot,text:"Gray and dashed = before the schema update (Nov 20). Source: Squire, updated every Monday."})]));
+  /* 3. bookings likely from AI visits (estimate) */
+  var m=(q.match||[]);
+  if(m.length){
+    var T=q.matchTotal||{},mm=Math.max.apply(null,m.map(function(r){return Math.max(r.hits,r.chance)}).concat([1]))*1.25;
+    var Wd2=640,H2=210,top=30,bt2=24,gw=(Wd2-16)/m.length,bw=gw*0.32;
+    var svg2=S("svg",{viewBox:"0 0 "+Wd2+" "+H2,width:"100%",role:"img","aria-label":"AI visits followed by a booking vs chance by week: "+m.map(function(r){return D(r.a)+" "+r.hits+" vs "+r.chance}).join(", ")});
+    svg2.appendChild(S("line",{x1:0,x2:Wd2,y1:H2-bt2,y2:H2-bt2,stroke:"#E3E6EC"}));
+    var yy=function(v){return H2-bt2-(v/mm)*(H2-bt2-top)};
+    m.forEach(function(r,i){var cx=8+gw*i+gw/2,op=r.partial?"0.5":"1";
+      [[r.hits,"#4F46E5",cx-bw-2,N(r.hits)],[r.chance,"#9CA3AF",cx+2,String(Math.round(r.chance*10)/10)]].forEach(function(b){
+        svg2.appendChild(S("rect",{x:b[2],y:yy(b[0]),width:bw,height:Math.max(0,H2-bt2-yy(b[0])),rx:3,fill:b[1],opacity:op}));
+        svg2.appendChild(S("text",{x:b[2]+bw/2,y:yy(b[0])-4,"text-anchor":"middle","font-size":"11",fill:"#0B1324"},b[3]))});
+      svg2.appendChild(S("text",{x:cx,y:13,"text-anchor":"middle","font-size":"11.5","font-weight":"700",fill:r.likely>0&&!r.partial?"#0F7A55":"#4A5468"},(r.partial?"so far ":"")+"≈"+Math.round(r.likely)+" from AI"));
+      svg2.appendChild(S("text",{x:cx,y:H2-6,"text-anchor":"middle","font-size":"11",fill:"#4A5468"},D(r.a)+(r.partial?" (so far)":"")))});
+    out.push(E("section",{"class":k.card},[E("h2",{"class":k.h2,text:"Bookings likely from AI visits (estimate)"}),
+      E("p",{"class":k.sub,text:"About "+N(T.likely)+" bookings since Nov 20 likely came from AI visits: "+N(T.hits)+" of "+N(T.visits)+" AI visits were followed by a booking within 15 minutes, vs. about "+N(Math.round(T.chance))+" expected by chance."}),
+      E("div",{style:"display:flex;gap:16px;font-size:13px;color:#4A5468;margin-top:10px"},[E("span",null,[E("i",{style:"display:inline-block;width:10px;height:10px;border-radius:2px;background:#4F46E5;margin-right:6px"}),document.createTextNode("AI visits followed by a booking")]),E("span",null,[E("i",{style:"display:inline-block;width:10px;height:10px;border-radius:2px;background:#9CA3AF;margin-right:6px"}),document.createTextNode("Expected by chance")])]),
+      svg2,
+      E("p",{"class":k.foot,text:"A booking counts when it is made on your website or Squire page at the same shop within 15 minutes of an AI visit. Gray = how many would happen anyway at that time of day (other weeks). The gap is the estimate. It is a time match, not a confirmed link to any one booking. Sources: Google Analytics and Squire."})]));
+  }
+  return out;
+}
+
 /* ---------- More detailed analytics (2026-12-14): two levels under the results ---------- */
 var RXO={l2:false,l3:false};
 function rxPct(v){return(v>0?"+":"")+v+"%"}
@@ -764,6 +826,7 @@ function drawResults(){
   if(RX.data){
     homeRes(RX.data);
     rxBlock(RX.data,"sec","Results from AI").forEach(function(n){box.appendChild(n)});
+    pmSquire(RX.data,{card:"sec",h2:"rx-h2",sub:"rx-sub",bars:"rx-bars",b:"rx-b",v:"rx-v",g:"rx-g",foot:"rx-foot"}).forEach(function(n){box.appendChild(n)});
     var more=rxMore(RX.data);if(more)box.appendChild(more);
     var go=el("button",{"class":"cta",type:"button",text:"Open your AI Visibility Upgrade Plan →"});go.addEventListener("click",function(){setView("plan")});
     box.appendChild(el("section",{"class":"sec"},[el("h2",{"class":"rx-h2",text:"Want more?"}),el("p",{"class":"rx-sub",text:"See what we are doing next."}),el("div",{"class":"acts"},[go])]));
