@@ -254,7 +254,7 @@ function view(c){
   out.push(el("section",{"class":"tiles"},[
     tile("AI visits",n(c.visits),ft?n(ft.from)+" → "+n(ft.to)+"/wk · "+growth(ft):"",false,ft&&ft.growth>0),
     tile("Bookings & leads",c.leadsTracked?n(c.leads):"—",c.leadsTracked?(c.feed?n(c.feed.customers)+" customers + "+n(c.feed.prospects)+" prospects · your records":c.confirmed?n(c.confirmed)+" confirmed by client":"From AI visits"):"Not tracked yet",!c.leadsTracked),
-    tile("Revenue",rv.reported?"$"+n(rv.value):"—",c.feed?n(c.feed.customers)+" customers from AI"+(c.feed.estimated?" · "+n(c.feed.estimated)+" at est. $12,000":"")+" · active premium":rv.deals?n(rv.deals)+(rv.deals===1?" client won from AI":" clients won from AI")+(rv.deals>(rv.priced||0)?" · "+(rv.priced?n(rv.deals-rv.priced)+(rv.deals-rv.priced===1?" amount":" amounts")+" not reported yet":"amount not reported yet"):""):"Not reported yet",!rv.reported&&!rv.deals,!!rv.deals)
+    tile("Revenue",rv.reported?"$"+n(rv.value):"—",rv.est?"About "+n(rv.deals)+" bookings from AI × $"+n(Math.round(rv.value/rv.deals))+" avg · estimate":c.feed?n(c.feed.customers)+" customers from AI"+(c.feed.estimated?" · "+n(c.feed.estimated)+" at est. $12,000":"")+" · active premium":rv.deals?n(rv.deals)+(rv.deals===1?" client won from AI":" clients won from AI")+(rv.deals>(rv.priced||0)?" · "+(rv.priced?n(rv.deals-rv.priced)+(rv.deals-rv.priced===1?" amount":" amounts")+" not reported yet":"amount not reported yet"):""):"Not reported yet",!rv.reported&&!rv.deals,!!rv.deals)
   ]));
   var fb=rxFeedBox(c,n);if(fb)out.push(fb);
 
@@ -269,7 +269,7 @@ function view(c){
   pmSquire(c,{card:"card",h2:"",sub:"sub",bars:"bars",b:"b",v:"v",g:"g",foot:"foot"}).forEach(function(n){out.push(n)});
 
   function fb(v,t){return el("div",null,[el("b",{text:v}),el("span",{text:t})])}
-  out.push(el("section",{"class":"card"},[el("h2",{text:"AI visit to customer"}),el("div",{"class":"funnel"},[fb(n(c.visits),"AI visits"),fb(c.leadsTracked?n(c.leads):"—","Bookings & leads"),fb(rv.deals?n(rv.deals):"—","Customers"),fb(rv.reported?"$"+n(rv.value):"—","Revenue")])]));
+  out.push(el("section",{"class":"card"},[el("h2",{text:"AI visit to customer"}),el("div",{"class":"funnel"},[fb(n(c.visits),"AI visits"),fb(c.leadsTracked?n(c.leads):"—","Bookings & leads"),fb(rv.deals?n(rv.deals):"—",rv.est?"Bookings from AI (est.)":"Customers"),fb(rv.reported?"$"+n(rv.value):"—","Revenue")])]));
 
   var full=c.traffic.filter(function(t){return!t.partial});
   if(full.length>=2){
