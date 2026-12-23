@@ -126,6 +126,7 @@ h3.band{margin:24px 0 2px;font-size:17px}h3.band+p{margin:2px 0 0;color:var(--so
 .st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;background:var(--bgc);color:var(--fg)}
 .st::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--fg)}
 .s-ok{--bgc:var(--warn-soft);--fg:var(--warn);--c:#D98A00}.s-next{--bgc:#F1F3F6;--fg:#4A5468;--c:#98A2B3}.s-sent{--bgc:var(--info-soft);--fg:var(--info);--c:#3B6EF5}.s-live{--bgc:var(--ok-soft);--fg:var(--ok);--c:#1BA673}.s-pass{--bgc:#F6EDED;--fg:#8A2B23;--c:#C0574F}
+.steps-l{margin:8px 0 12px;padding:12px 14px 12px 34px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--card,transparent);line-height:1.5}.steps-l li{margin:4px 0;overflow-wrap:anywhere}.steps-l.hidden{display:none}
 .okcard{margin-top:10px;border:1px solid #F1D9A8;background:#FFFBF2;border-radius:10px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .okcard .t{flex:1;min-width:200px}.okcard h4{margin:0;font-size:15.5px}.okcard p{margin:2px 0 0;color:var(--soft);font-size:14px}
 .btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -403,6 +404,19 @@ var R={
   function key(a){return sec.id+"."+a.id+".approved"}
   function stage(a){var s=a.status||"Waiting for approval";if(s==="Complete")return"live";if(s==="Declined")return"pass";if(s==="Sent")return"sent";if(s==="Not sent"||s==="Ready to send"||s==="Approved")return"next";
     if(sec.type==="approvals"&&s!=="Waiting for approval")return"sent";return S.answers[key(a)]===true?"next":"ok"}
+  /* Every open item shows its steps (Ben 2026-12-22, Alignment NY had no steps to open). Written steps win; otherwise they are built from the item. */
+  function stepsOf(a){
+    if(a.steps&&a.steps.length)return a.steps;var st=stage(a);if(st==="sent"||st==="live"||st==="pass")return[];
+    var raw=a.next||"",mine=/^Owner:/.test(raw)||a.action==="owner"||a.route==="owner",hand=/check by hand/i.test(raw),next=raw.replace(/^(Ben|Owner):\s*/,"").replace(/\bBen\b(?!@)/g,"PickMe AI");
+    next=next.charAt(0).toUpperCase()+next.slice(1);
+    var url=/^https:\/\//.test(a.link||"")?a.link:((a.check||{}).url||""),at=url?": "+url:".",o=[],tap=S.answers[key(a)]===true||st==="next"?"Approved ✓":"Tap Approve.";
+    if(mine){if(url)o.push("Open the page: "+url);if(a.email)o.push("Tap Read email for the exact words to use.");if(next)o.push(next);o.push("Tap the dark button when it's done. PickMe AI checks the page.")}
+    else if(a.route==="form"&&a.email){o=["Tap Read email to see exactly what will be sent.",tap,"PickMe AI sends it through the site's own form"+at,"PickMe AI checks the page and marks it Live once "+biz+" is right on it."]}
+    else if(a.email&&a.contact&&!hand){o=["Tap Read email to see exactly what will be sent.",tap,"PickMe AI emails it to "+a.contact+", usually the next morning.","No reply after 2 weeks: one friendly follow-up, then PickMe AI stops."]}
+    else if(hand||!next){o=["PickMe AI opens the page and looks for "+biz+at,"If "+biz+" is missing, PickMe AI finds who runs the page and puts the email here.","You read it and tap Approve. Nothing is sent before that."]}
+    else{o=[next,"PickMe AI checks the page and marks it Live once "+biz+" is right on it."]}
+    return o}
+  function stepList(a,hide){var o=el("ol",{"class":"steps-l"+(hide?" hidden":""),"data-k":"s."+a.id});stepsOf(a).forEach(function(x){var li=el("li");var p=String(x).split(/(https:\/\/[^\s]+)/);p.forEach(function(seg,ix){if(ix%2){var tail=(seg.match(/[.,;:)]+$/)||[""])[0];seg=seg.slice(0,seg.length-tail.length);li.appendChild(el("a",{href:seg,target:"_blank",rel:"noopener noreferrer",text:seg}));if(tail)li.appendChild(document.createTextNode(tail))}else if(seg)li.appendChild(document.createTextNode(seg))});o.appendChild(li)});return o}
   function pill(st){return el("span",{"class":"st "+ST[st].cls,text:ST[st].label})}
   var all=sec.items||[],items=all,filter=null;
   var flow=el("div",{"class":"flow",role:"group","aria-label":"Filter by status"}),tiles={};
@@ -417,6 +431,7 @@ var R={
     var dl=el("dl");function d(k,v,href){if(!v)return;dl.appendChild(el("dt",{text:k}));var dd=el("dd");if(href&&/^https:\/\//.test(href))dd.appendChild(el("a",{href:href,target:"_blank",rel:"noopener noreferrer",text:v}));else dd.textContent=v;dl.appendChild(dd)}
     d("Why",a.why);d("Update",a.result,a.link);d("Next",a.next);d("Who",a.who);
     var body=el("div",{"class":"body"},[dl]);
+    if(stepsOf(a).length)body.appendChild(el("details",null,[el("summary",{text:"The steps"}),stepList(a,false)]));
     if(st!=="live"&&st!=="pass")body.appendChild(el("div",{"class":"acts"},[nopeBtn(sec.id+"."+a.id,a.site)]));
     if(a.email){body.appendChild(el("details",null,[el("summary",{text:"The email"}),a.subject?el("p",{"class":"sub",text:"Subject: "+a.subject}):null,el("pre",{"class":"mail",text:a.email})]))}
     var r=el("details",{"class":"r","data-k":"r."+a.id},[el("summary",null,[pill(st),mid,rt,el("i",{"class":"chev","aria-hidden":"true"})]),body]);if(draw.keep&&draw.keep["r."+a.id])r.open=true;return r}
@@ -426,7 +441,7 @@ var R={
     Object.keys(tiles).forEach(function(k){tiles[k].firstChild.textContent=String(c[k]);tiles[k].setAttribute("aria-pressed",filter===k?"true":"false")});
     note.textContent="";note.appendChild(el("span",{text:filter?("Showing: "+ST[filter].label):(items.length+" sites"+(c.pass?" · "+c.pass+" passed":""))}));
     if(filter){var clr=el("button",{type:"button",text:"Show all"});clr.addEventListener("click",function(){filter=null;draw()});note.appendChild(clr)}
-    var keep={};[].forEach.call(box.querySelectorAll("details[data-k][open], pre[data-k]:not(.hidden)"),function(e){keep[e.dataset.k]=1});
+    var keep={};[].forEach.call(box.querySelectorAll("details[data-k][open], pre[data-k]:not(.hidden), ol[data-k]:not(.hidden)"),function(e){keep[e.dataset.k]=1});
     draw.keep=keep;okwrap.textContent="";listwrap.textContent="";
     var oks=items.filter(function(a){return (a.status||"Waiting for approval")==="Waiting for approval"});
     if((!filter||filter==="ok"||filter==="next")&&oks.length){okwrap.appendChild(el("h3",{"class":"band",text:"Needs your OK"}));
@@ -434,9 +449,11 @@ var R={
         var acts=el("div",{"class":"acts",style:"margin-top:0"});
         if(a.email){var v=el("button",{type:"button","class":"btn sm",text:"Read email"});var pre=el("pre",{"class":"mail"+(keep["m."+a.id]?"":" hidden"),"data-k":"m."+a.id,text:(a.subject?"Subject: "+a.subject+"\n\n":"")+a.email});
           if(keep["m."+a.id])v.textContent="Hide email";v.addEventListener("click",function(){pre.classList.toggle("hidden");v.textContent=pre.classList.contains("hidden")?"Read email":"Hide email"});acts.appendChild(v)}
+        var ol=null;if(stepsOf(a).length){var sv=el("button",{type:"button","class":"btn sm",text:keep["s."+a.id]?"Hide the steps":"See the steps"});ol=stepList(a,!keep["s."+a.id]);
+          sv.addEventListener("click",function(){ol.classList.toggle("hidden");sv.textContent=ol.classList.contains("hidden")?"See the steps":"Hide the steps"});acts.appendChild(sv)}
         var on=S.answers[k]===true,ok=el("button",{type:"button","class":"btn sm dark","aria-pressed":on?"true":"false",text:on?"Approved ✓":"Approve"});
         ok.addEventListener("click",function(){var v=!(S.answers[k]===true);put(k,v);if(v)toast("Approved. PickMe AI sends it.",function(){put(k,false)})});acts.appendChild(ok);if(!on)acts.appendChild(nopeBtn(sec.id+"."+a.id,a.site));
-        var card=el("div",{"class":"okcard"},[t,acts]);okwrap.appendChild(card);if(a.email)okwrap.appendChild(pre)})}
+        var card=el("div",{"class":"okcard"},[t,acts]);okwrap.appendChild(card);if(ol)okwrap.appendChild(ol);if(a.email)okwrap.appendChild(pre)})}
     var shown=items.filter(function(a){var s=stage(a);return filter?s===filter:true});
     if(!filter)shown=shown.filter(function(a){return oks.indexOf(a)<0});
     var order={ok:0,next:1,sent:2,live:3,pass:4};shown.sort(function(x,y){return order[stage(x)]-order[stage(y)]});

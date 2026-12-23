@@ -478,7 +478,19 @@ var R={
     owner:{off:"Mark done",on:"Done ✓",toast:"Thanks. Ben checks that it's live."}};
   function kind(a){return LABELS[a.action]?a.action:"email"}
   function mailText(a){return (a.contact?"To: "+a.contact+"\n":"")+(a.cc&&a.cc.length?"Copy: "+a.cc.join(", ")+"\n":"")+(a.subject?"Subject: "+a.subject+"\n":"")+((a.contact||a.subject)?"\n":"")+a.email}
-  function stepList(a,hide){var o=el("ol",{"class":"steps-l"+(hide?" hidden":""),"data-k":"s."+a.id});a.steps.forEach(function(x){var li=el("li");var p=String(x).split(/(https:\/\/[^\s]+)/);p.forEach(function(seg,ix){if(ix%2){var tail=(seg.match(/[.,;:)]+$/)||[""])[0];seg=seg.slice(0,seg.length-tail.length);li.appendChild(el("a",{href:seg,target:"_blank",rel:"noopener noreferrer",text:seg}));if(tail)li.appendChild(document.createTextNode(tail))}else if(seg)li.appendChild(document.createTextNode(seg))});o.appendChild(li)});return o}
+  /* Every open item shows its steps (Ben 2026-12-22, Alignment NY had no steps to open). Written steps win; otherwise they are built from the item. */
+  function stepsOf(a){
+    if(a.steps&&a.steps.length)return a.steps;var st=stage(a);if(st==="sent"||st==="live"||st==="pass")return[];
+    var raw=a.next||"",mine=/^Owner:/.test(raw)||a.action==="owner"||a.route==="owner",hand=/check by hand/i.test(raw),next=raw.replace(/^(Ben|Owner):\s*/,"").replace(/\bBen\b(?!@)/g,"PickMe AI");
+    next=next.charAt(0).toUpperCase()+next.slice(1);
+    var url=/^https:\/\//.test(a.link||"")?a.link:((a.check||{}).url||""),at=url?": "+url:".",o=[],tap=S.answers[key(a)]===true||st==="next"?"Approved ✓":"Tap Approve.";
+    if(mine){if(url)o.push("Open the page: "+url);if(a.email)o.push("Tap Read email for the exact words to use.");if(next)o.push(next);o.push("Tap the dark button when it's done. PickMe AI checks the page.")}
+    else if(a.route==="form"&&a.email){o=["Tap Read email to see exactly what will be sent.",tap,"PickMe AI sends it through the site's own form"+at,"PickMe AI checks the page and marks it Live once "+biz+" is right on it."]}
+    else if(a.email&&a.contact&&!hand){o=["Tap Read email to see exactly what will be sent.",tap,"PickMe AI emails it to "+a.contact+", usually the next morning.","No reply after 2 weeks: one friendly follow-up, then PickMe AI stops."]}
+    else if(hand||!next){o=["PickMe AI opens the page and looks for "+biz+at,"If "+biz+" is missing, PickMe AI finds who runs the page and puts the email here.","You read it and tap Approve. Nothing is sent before that."]}
+    else{o=[next,"PickMe AI checks the page and marks it Live once "+biz+" is right on it."]}
+    return o}
+  function stepList(a,hide){var o=el("ol",{"class":"steps-l"+(hide?" hidden":""),"data-k":"s."+a.id});stepsOf(a).forEach(function(x){var li=el("li");var p=String(x).split(/(https:\/\/[^\s]+)/);p.forEach(function(seg,ix){if(ix%2){var tail=(seg.match(/[.,;:)]+$/)||[""])[0];seg=seg.slice(0,seg.length-tail.length);li.appendChild(el("a",{href:seg,target:"_blank",rel:"noopener noreferrer",text:seg}));if(tail)li.appendChild(document.createTextNode(tail))}else if(seg)li.appendChild(document.createTextNode(seg))});o.appendChild(li)});return o}
   function goLink(a){return a.go&&/^https:\/\//.test(a.go.url||"")?el("a",{"class":"btn sm",href:a.go.url,target:"_blank",rel:"noopener noreferrer",text:(a.go.label||"Open")+" ↗"}):null}
   var cur=S.content.currentWeek,weeks=sec.weeks||{},biz=S.content.business||"you";
   var ST={ok:{cls:"s-ok",label:"Needs your OK",tile:"Your OK"},next:{cls:"s-next",label:"Up next",tile:"Up next"},sent:{cls:"s-sent",label:"Waiting on them",tile:"Waiting on them"},live:{cls:"s-live",label:"Live",tile:"Live"},pass:{cls:"s-pass",label:"Passed",tile:"Passed"}};
@@ -499,7 +511,7 @@ var R={
     var dl=el("dl");function d(k,v,href){if(!v)return;dl.appendChild(el("dt",{text:k}));var dd=el("dd");if(href&&/^https:\/\//.test(href))dd.appendChild(el("a",{href:href,target:"_blank",rel:"noopener noreferrer",text:v}));else dd.textContent=v;dl.appendChild(dd)}
     d("Why",a.why);d("Update",a.result,a.link);d("Next",a.next);d("Who",a.who);
     var body=el("div",{"class":"body"},[dl]);
-    if(a.steps&&a.steps.length)body.appendChild(el("details",null,[el("summary",{text:"The steps"}),stepList(a,false)]));
+    if(stepsOf(a).length)body.appendChild(el("details",null,[el("summary",{text:"The steps"}),stepList(a,false)]));
     var g=goLink(a),ba=el("div",{"class":"acts"});if(g)ba.appendChild(g);if(st!=="live"&&st!=="pass")ba.appendChild(nopeBtn(sec.id+"."+a.id,a.site));if(ba.children.length)body.appendChild(ba);
     if(a.email){body.appendChild(el("details",null,[el("summary",{text:"The email"}),el("pre",{"class":"mail",text:mailText(a)})]))}
     var r=el("details",{"class":"r","data-k":"r."+a.id},[el("summary",null,[pill(st),mid,rt,el("i",{"class":"chev","aria-hidden":"true"})]),body]);if(draw.keep&&draw.keep["r."+a.id])r.open=true;return r}
@@ -517,7 +529,7 @@ var R={
         var acts=el("div",{"class":"acts",style:"margin-top:0"}),act=kind(a),pre=null,ol=null;
         if(a.email){var v=el("button",{type:"button","class":"btn sm",text:"Read email"});pre=el("pre",{"class":"mail"+(keep["m."+a.id]?"":" hidden"),"data-k":"m."+a.id,text:mailText(a)});
           if(keep["m."+a.id])v.textContent="Hide email";v.addEventListener("click",function(){pre.classList.toggle("hidden");v.textContent=pre.classList.contains("hidden")?"Read email":"Hide email"});acts.appendChild(v)}
-        if(a.steps&&a.steps.length){var sv=el("button",{type:"button","class":"btn sm",text:keep["s."+a.id]?"Hide the steps":"See the steps"});ol=stepList(a,!keep["s."+a.id]);
+        if(stepsOf(a).length){var sv=el("button",{type:"button","class":"btn sm",text:keep["s."+a.id]?"Hide the steps":"See the steps"});ol=stepList(a,!keep["s."+a.id]);
           sv.addEventListener("click",function(){ol.classList.toggle("hidden");sv.textContent=ol.classList.contains("hidden")?"See the steps":"Hide the steps"});acts.appendChild(sv)}
         var g=goLink(a);if(g)acts.appendChild(g);
         var L=LABELS[act],on=S.answers[k]===true,ok=el("button",{type:"button","class":"btn sm dark","aria-pressed":on?"true":"false",text:on?L.on:L.off});
