@@ -25,6 +25,9 @@ Small businesses in the United States that want to be recommended when customers
 - Monthly report showing where the business appears in AI answers and how that is changing
 - One point of contact, no long-term contracts
 
+## Results
+- Use case: one insurance agency (not named) gained $104,000 worth of accounts from AI in less than 2 months: 11 leads from AI, 7 became customers, $104,396 in active premium (what those customers pay for their policies). AI visits per week went from 2 before launch to 17 in the week of Dec 14 to 20, 2026.
+
 ## Free AI visibility check
 
 - Free AI visibility check (free): a free audit that shows exactly where you do and do not appear on ChatGPT, Gemini, Claude, Perplexity and other AI tools, with a clear plan for closing each gap through schema, text files, the knowledge graph and your business attributes. Refreshed weekly. Book: https://calendly.com/ben-peri3605/ai-visibility-check
