@@ -598,7 +598,6 @@ img, svg { max-width: 100%; }
 .case__nums li { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 4px; min-width: 0; }
 .case__nums b { font-size: clamp(1.125rem, 4.4vw, 1.5rem); font-weight: 700; letter-spacing: -0.03em; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (min-width: 980px) { .case__nums b { font-size: clamp(1.25rem, 1.9vw, 1.5rem); } }
-@media (max-width: 479px) { .nav__links li.nav__opt { display: none; } }
 .case__nums span { font-size: 0.8125rem; line-height: 1.35; color: var(--ink-2); }
 .case__note { font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.6; color: var(--ink-3); }
 .case__fig { margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: calc(var(--radius) + 4px); padding: clamp(10px, 1.6vw, 18px); min-width: 0; }
@@ -652,11 +651,6 @@ img, svg { max-width: 100%; }
 .way--old .way__verdict { color: var(--ink-2); }
 .way--new .way__verdict { color: #FFFFFF; border-top-color: var(--navy-line); }
 @media (min-width: 820px) { .compare { grid-template-columns: 1fr 1fr; gap: 24px; } }
-
-/* Platforms: name chips */
-.plat { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; }
-.plat li { background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 12px 22px; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
-.plat li.plat__more { background: transparent; border-style: dashed; color: var(--ink-3); font-weight: 500; }
 
 /* FAQ */
 .faq__layout { display: grid; gap: 32px; }
@@ -774,10 +768,9 @@ img, svg { max-width: 100%; }
     </a>
     <nav class="nav__primary" aria-label="Primary">
       <ul class="nav__links">
+        <li><a href="#results">Use Cases</a></li>
         <li><a href="#how">How It Works</a></li>
-        <li class="nav__opt"><a href="#results">Results</a></li>
         <li><a href="#why">Why Now</a></li>
-        <li><a href="#platforms">Platforms</a></li>
         <li><a href="#faq">FAQ</a></li>
         <li><a href="/blog/">Blog</a></li>
       </ul>
@@ -861,7 +854,36 @@ img, svg { max-width: 100%; }
     </div>
   </section>
 
-  <!-- 4. How It Works -->
+  <!-- 4. Use cases -->
+  <section class="section" id="results" aria-labelledby="results-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Use cases</p>
+        <h2 id="results-title">Real customers from AI search.</h2>
+      </div>
+      <div class="case">
+        <div class="case__copy" data-reveal>
+          <p class="case__big">$104,000</p>
+          <p class="case__sub">worth of accounts for one insurance agency, gained from AI in less than 2 months.</p>
+          <ul class="case__nums" aria-label="Leads and customers from AI">
+            <li><b>11</b><span>Total leads from AI</span></li>
+            <li><b>7</b><span>Became customers</span></li>
+            <li><b>$104,396</b><span>Active premium</span></li>
+          </ul>
+          <a class="case__link" href="#contact">See if AI recommends you today &rarr;</a>
+        </div>
+        <figure class="case__fig" data-reveal>
+          <picture>
+            <source srcset="/img/ai-visits-per-week.webp" type="image/webp">
+            <img src="/img/ai-visits-per-week.jpg" width="1400" height="497" loading="lazy" decoding="async" alt="AI visits per week for one insurance agency: 2 before launch, then 11, 11, 16, 7, 7, 9 and 17 in the weeks from Nov 2 to Dec 20, up to 750% over the starting week.">
+          </picture>
+          <figcaption>From 2 AI visits a week before launch to 17 in the week of Dec 14 &ndash; 20.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4b. How It Works -->
   <section class="section section--mist" id="how" aria-labelledby="how-title">
     <div class="wrap">
       <div class="section-head">
@@ -895,35 +917,6 @@ img, svg { max-width: 100%; }
           <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><span>No contract, cancel any time</span></li>
           <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><span>One point of contact</span></li>
         </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4b. Use case -->
-  <section class="section" id="results" aria-labelledby="results-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Use case</p>
-        <h2 id="results-title">Real customers from AI search.</h2>
-      </div>
-      <div class="case">
-        <div class="case__copy" data-reveal>
-          <p class="case__big">$104,000</p>
-          <p class="case__sub">worth of accounts for one insurance agency, gained from AI in less than 2 months.</p>
-          <ul class="case__nums" aria-label="Leads and customers from AI">
-            <li><b>11</b><span>Total leads from AI</span></li>
-            <li><b>7</b><span>Became customers</span></li>
-            <li><b>$104,396</b><span>Active premium</span></li>
-          </ul>
-          <a class="case__link" href="#contact">See if AI recommends you today &rarr;</a>
-        </div>
-        <figure class="case__fig" data-reveal>
-          <picture>
-            <source srcset="/img/ai-visits-per-week.webp" type="image/webp">
-            <img src="/img/ai-visits-per-week.jpg" width="1400" height="497" loading="lazy" decoding="async" alt="AI visits per week for one insurance agency: 2 before launch, then 11, 11, 16, 7, 7, 9 and 17 in the weeks from Nov 2 to Dec 20, up to 750% over the starting week.">
-          </picture>
-          <figcaption>From 2 AI visits a week before launch to 17 in the week of Dec 14 &ndash; 20.</figcaption>
-        </figure>
       </div>
     </div>
   </section>
@@ -1023,28 +1016,8 @@ img, svg { max-width: 100%; }
     </div>
   </section>
 
-  <!-- Platforms -->
-  <section class="section section--mist" id="platforms" aria-labelledby="platforms-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Platforms</p>
-        <h2 id="platforms-title">Where your customers are asking.</h2>
-      </div>
-      <ul class="plat" aria-label="AI platforms we optimize for">
-        <li data-reveal>ChatGPT</li>
-        <li data-reveal>Claude</li>
-        <li data-reveal>Gemini</li>
-        <li data-reveal>Meta AI</li>
-        <li data-reveal>Grok</li>
-        <li data-reveal>Perplexity</li>
-        <li data-reveal>Muse</li>
-        <li class="plat__more" data-reveal>+ what launches next</li>
-      </ul>
-    </div>
-  </section>
-
   <!-- 7. FAQ -->
-  <section class="section" id="faq" aria-labelledby="faq-title">
+  <section class="section section--mist" id="faq" aria-labelledby="faq-title">
     <div class="wrap faq__layout">
       <div class="section-head">
         <p class="eyebrow">FAQ</p>
@@ -1223,7 +1196,7 @@ img, svg { max-width: 100%; }
 
   // Highlight the nav link for the section currently on screen
   var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav__links a[href^="#"]'));
-  var sections = ['how', 'why', 'platforms', 'faq'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+  var sections = ['results', 'how', 'why', 'faq'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
   function setActive(id) {
     navLinks.forEach(function (a) { a.classList.toggle('is-active', a.getAttribute('href') === '#' + id); });
   }
