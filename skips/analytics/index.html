@@ -220,6 +220,16 @@ function pmSquire(c,k){/* k: {card,h2,sub,bars,b,v,g,foot,up} class names of thi
   out.push(E("section",{"class":k.card},[E("h2",{"class":k.h2,text:"Bookings per week since the schema update"}),
     E("p",{"class":k.sub,text:"All bookings across your three shops, by the week they were made. Growth is vs. the average week before the update"+(q.baseline?" ("+N(q.baseline)+" a week, Aug 28 – Nov 19).":".")}),bars,line,
     E("p",{"class":k.foot,text:"Gray and dashed = before the schema update (Nov 20). Source: Squire, updated every Monday."})]));
+  /* 2b. AI bookings matched to the visitor who had the booking box open (2026-12-24); hidden until the tag has data */
+  var bx=(q.box||[]),bt3=q.boxTotal||{};
+  if(bx.length){
+    var bb=E("div",{"class":k.bars}),bm=Math.max.apply(null,bx.map(function(r){return r.ai}).concat([1]));
+    bx.forEach(function(r){var bar=E("div",{"class":k.b+(r.partial?" part":"")});bar.style.width=Math.max(1,Math.round(r.ai/bm*100))+"%";
+      bb.appendChild(E("div",{text:W(r)+(r.partial?" (so far)":"")}));bb.appendChild(E("div",null,[bar]));bb.appendChild(E("div",{"class":k.v,text:N(r.ai)}));bb.appendChild(E("div",{"class":k.g+(r.value>0?" up":""),text:r.value>0?"$"+N(r.value):""}))});
+    out.push(E("section",{"class":k.card},[E("h2",{"class":k.h2,text:"Bookings from AI, matched in Squire"}),
+      E("p",{"class":k.sub,text:N(bt3.ai)+(bt3.ai===1?" booking":" bookings")+" from AI visitors since "+D(bt3.since)+(bt3.value>0?", worth $"+N(bt3.value):"")+(bt3.tools?" ("+bt3.tools+")":"")+"."}),bb,
+      E("p",{"class":k.foot,text:"Counted when the booking was made at the minute only AI visitors had that shop's booking box open on your website. Sources: Google Analytics and Squire, updated every Monday."})]));
+  }
   /* 3. bookings likely from AI visits (estimate) */
   var m=(q.match||[]);
   if(m.length){
@@ -235,7 +245,7 @@ function pmSquire(c,k){/* k: {card,h2,sub,bars,b,v,g,foot,up} class names of thi
       svg2.appendChild(S("text",{x:cx,y:13,"text-anchor":"middle","font-size":"11.5","font-weight":"700",fill:r.likely>0&&!r.partial?"#0F7A55":"#4A5468"},(r.partial?"so far ":"")+"≈"+Math.round(r.likely)+" from AI"));
       svg2.appendChild(S("text",{x:cx,y:H2-6,"text-anchor":"middle","font-size":"11",fill:"#4A5468"},D(r.a)+(r.partial?" (so far)":"")))});
     out.push(E("section",{"class":k.card},[E("h2",{"class":k.h2,text:"Bookings likely from AI visits (estimate)"}),
-      E("p",{"class":k.sub,text:"About "+N(T.likely)+" bookings since Nov 20 likely came from AI visits: "+N(T.hits)+" of "+N(T.visits)+" AI visits were followed by a booking within 15 minutes, vs. about "+N(Math.round(T.chance))+" expected by chance."}),
+      E("p",{"class":k.sub,text:"About "+N(T.likely)+" bookings "+(bt3.since?"from Nov 20 until exact matching began on "+D(bt3.since):"since Nov 20")+" likely came from AI visits: "+N(T.hits)+" of "+N(T.visits)+" AI visits were followed by a booking within 15 minutes, vs. about "+N(Math.round(T.chance))+" expected by chance."}),
       E("div",{style:"display:flex;gap:16px;font-size:13px;color:#4A5468;margin-top:10px"},[E("span",null,[E("i",{style:"display:inline-block;width:10px;height:10px;border-radius:2px;background:#4F46E5;margin-right:6px"}),document.createTextNode("AI visits followed by a booking")]),E("span",null,[E("i",{style:"display:inline-block;width:10px;height:10px;border-radius:2px;background:#9CA3AF;margin-right:6px"}),document.createTextNode("Expected by chance")])]),
       svg2,
       E("p",{"class":k.foot,text:"A booking counts when it is made on your website or Squire page at the same shop within 15 minutes of an AI visit. Gray = how many would happen anyway at that time of day (other weeks). The gap is the estimate. It is a time match, not a confirmed link to any one booking. Sources: Google Analytics and Squire."})]));
@@ -253,8 +263,8 @@ function view(c){
   var rv=c.revenue||{},ft=(function(){var b=null,l=null;(c.weeks||[]).forEach(function(r){if(r.baseline)b=r;else if(!r.partial&&r.growth!==null&&r.growth!==undefined)l=r});return b&&l?{from:b.total||0,to:l.total||0,growth:l.growth,plus:l.plus}:null})();
   out.push(el("section",{"class":"tiles"},[
     tile("AI visits",n(c.visits),ft?n(ft.from)+" → "+n(ft.to)+"/wk · "+growth(ft):"",false,ft&&ft.growth>0),
-    tile("Bookings & leads",c.leadsTracked?n(c.leads):"—",c.leadsTracked?(c.feed?n(c.feed.customers)+" customers + "+n(c.feed.prospects)+" prospects · your records":c.confirmed?n(c.confirmed)+" confirmed by client":"From AI visits"):"Not tracked yet",!c.leadsTracked),
-    tile("Revenue",rv.reported?"$"+n(rv.value):"—",rv.est?"About "+n(rv.deals)+" bookings from AI × $"+n(Math.round(rv.value/rv.deals))+" avg · estimate":c.feed?n(c.feed.customers)+" customers from AI"+(c.feed.estimated?" · "+n(c.feed.estimated)+" at est. $12,000":"")+" · active premium":rv.deals?n(rv.deals)+(rv.deals===1?" client won from AI":" clients won from AI")+(rv.deals>(rv.priced||0)?" · "+(rv.priced?n(rv.deals-rv.priced)+(rv.deals-rv.priced===1?" amount":" amounts")+" not reported yet":"amount not reported yet"):""):"Not reported yet",!rv.reported&&!rv.deals,!!rv.deals)
+    tile("Bookings & leads",c.leadsTracked?n(c.leads):"—",c.leadsTracked?(c.feed?n(c.feed.customers)+" customers + "+n(c.feed.prospects)+" prospects · your records":c.confirmed?n(c.confirmed)+" confirmed by client":c.squire&&c.squire.boxTotal&&c.squire.boxTotal.ai?"Matched to Squire bookings":"From AI visits"):"Not tracked yet",!c.leadsTracked),
+    tile("Revenue",rv.reported?"$"+n(rv.value):"—",rv.matched?n(rv.matched)+" matched"+(rv.likely?" + about "+n(rv.likely)+" estimated":"")+" bookings from AI":rv.est?"About "+n(rv.deals)+" bookings from AI × $"+n(Math.round(rv.value/rv.deals))+" avg · estimate":c.feed?n(c.feed.customers)+" customers from AI"+(c.feed.estimated?" · "+n(c.feed.estimated)+" at est. $12,000":"")+" · active premium":rv.deals?n(rv.deals)+(rv.deals===1?" client won from AI":" clients won from AI")+(rv.deals>(rv.priced||0)?" · "+(rv.priced?n(rv.deals-rv.priced)+(rv.deals-rv.priced===1?" amount":" amounts")+" not reported yet":"amount not reported yet"):""):"Not reported yet",!rv.reported&&!rv.deals,!!rv.deals)
   ]));
   var fb=rxFeedBox(c,n);if(fb)out.push(fb);
 
